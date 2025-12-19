@@ -1,0 +1,2072 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SlideGenie Pro | AI 簡報產生器</title>
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#030614">
+    <script src="https://cdn.jsdelivr.net/gh/gitbrent/PptxGenJS@3.12.0/dist/pptxgen.bundle.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;600;700&family=Orbitron:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+:root{--bg-primary:#030614;--bg-secondary:#0a1628;--bg-card:#0d1f3c;--text-primary:#e2e8f0;--text-secondary:#94a3b8;--text-muted:#64748b;--cyan:#00f5ff;--purple:#a855f7;--pink:#ec4899;--green:#10b981;--orange:#f59e0b;--red:#ef4444;--border:rgba(0,245,255,0.15);--glow-cyan:0 0 20px rgba(0,245,255,0.4);--grad-cyan:linear-gradient(135deg,#00f5ff,#0891b2);--grad-purple:linear-gradient(135deg,#a855f7,#6366f1);--grad-green:linear-gradient(135deg,#10b981,#059669);--grad-orange:linear-gradient(135deg,#f59e0b,#ea580c);--grad-pink:linear-gradient(135deg,#ec4899,#be185d)}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:'Noto Sans TC',sans-serif;background:var(--bg-primary);color:var(--text-primary);min-height:100vh;min-height:100dvh;font-size:14px}
+.bg-grid{position:fixed;inset:0;background-image:linear-gradient(rgba(0,245,255,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(0,245,255,0.03) 1px,transparent 1px);background-size:50px 50px;pointer-events:none}
+.bg-glow{position:fixed;width:400px;height:400px;border-radius:50%;filter:blur(100px);opacity:0.1;pointer-events:none}.bg-glow-1{top:-150px;right:-150px;background:var(--cyan)}.bg-glow-2{bottom:-150px;left:-150px;background:var(--purple)}
+
+.splash{position:fixed;inset:0;background:var(--bg-primary);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9999;transition:all 0.8s}.splash.hidden{opacity:0;visibility:hidden;pointer-events:none}
+.splash-logo{width:100px;height:100px;position:relative;margin-bottom:24px}
+.splash-logo-inner{width:100%;height:100%;background:var(--bg-card);border:2px solid var(--cyan);border-radius:24px;display:flex;align-items:center;justify-content:center;font-size:48px;animation:logoSpin 2s ease-in-out;box-shadow:0 0 30px rgba(0,245,255,0.5)}
+@keyframes logoSpin{0%{transform:rotateY(0) scale(0.3);opacity:0}50%{transform:rotateY(180deg) scale(1.1)}100%{transform:rotateY(360deg) scale(1)}}
+.splash-ring{position:absolute;border:2px solid transparent;border-radius:50%;animation:ring linear infinite}.splash-ring:nth-child(1){width:130px;height:130px;top:-15px;left:-15px;border-top-color:var(--cyan);animation-duration:3s}.splash-ring:nth-child(2){width:150px;height:150px;top:-25px;left:-25px;border-top-color:var(--purple);animation-duration:4s;animation-direction:reverse}
+@keyframes ring{to{transform:rotate(360deg)}}
+.splash-text{font-family:'Orbitron',sans-serif;font-size:20px;font-weight:700;background:var(--grad-cyan);-webkit-background-clip:text;-webkit-text-fill-color:transparent;opacity:0;animation:fadeUp 0.6s ease forwards 0.8s}
+.splash-sub{font-size:11px;color:var(--text-muted);margin-top:6px;opacity:0;animation:fadeUp 0.6s ease forwards 1.2s}
+@keyframes fadeUp{to{opacity:1;transform:translateY(0)}from{opacity:0;transform:translateY(12px)}}
+.splash-dots{display:flex;gap:8px;margin-top:32px;opacity:0;animation:fadeUp 0.6s ease forwards 1.6s}
+.splash-dots span{width:8px;height:8px;background:var(--cyan);border-radius:50%;animation:pulse 1.2s ease-in-out infinite}.splash-dots span:nth-child(2){animation-delay:0.2s;background:var(--purple)}.splash-dots span:nth-child(3){animation-delay:0.4s;background:var(--pink)}
+@keyframes pulse{0%,80%,100%{transform:scale(0.6)}40%{transform:scale(1.2)}}
+
+.app{position:relative;z-index:1;display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;opacity:0;transition:opacity 0.6s}.app.show{opacity:1}
+.header{padding:10px 12px;background:rgba(10,22,40,0.9);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+.logo{display:flex;align-items:center;gap:8px}
+.logo-icon{width:32px;height:32px;background:var(--bg-card);border:1px solid var(--cyan);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;box-shadow:var(--glow-cyan)}
+.logo-text{font-family:'Orbitron',sans-serif;font-size:12px;font-weight:600;letter-spacing:1px;background:var(--grad-cyan);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.header-btns{display:flex;gap:6px}
+.h-btn{width:36px;height:36px;background:var(--bg-card);border:1px solid var(--border);border-radius:8px;color:var(--cyan);font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center}.h-btn:active{transform:scale(0.95)}
+
+.main{flex:1;padding:12px;padding-bottom:130px;overflow-y:auto}
+.sec{margin-bottom:14px}
+.sec-title{font-family:'Orbitron',sans-serif;font-size:9px;color:var(--cyan);margin-bottom:8px;display:flex;align-items:center;gap:6px;letter-spacing:1.5px;text-transform:uppercase}
+.sec-title::before{content:'';width:2px;height:10px;background:var(--grad-cyan);border-radius:2px}
+.card{background:rgba(13,31,60,0.5);backdrop-filter:blur(8px);border-radius:12px;padding:12px;border:1px solid var(--border)}
+.inp{width:100%;padding:10px 12px;background:rgba(3,6,20,0.5);border:1px solid var(--border);border-radius:8px;color:var(--text-primary);font-size:14px;font-family:inherit;outline:none}.inp:focus{border-color:var(--cyan)}
+.inp::placeholder{color:var(--text-muted)}
+textarea.inp{min-height:60px;resize:none;line-height:1.4}
+.inp-label{font-size:10px;color:var(--text-secondary);margin:10px 0 5px;display:block}
+
+/* API Key 區塊 */
+.api-sec{background:rgba(13,31,60,0.5);border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:14px}
+.api-label{font-family:'Orbitron',sans-serif;font-size:9px;color:var(--cyan);margin-bottom:8px;letter-spacing:1px}
+.api-row{display:flex;gap:6px}
+.api-inp{flex:1;padding:10px;background:rgba(3,6,20,0.5);border:1px solid var(--border);border-radius:8px;color:var(--text-primary);font-size:12px;font-family:monospace}
+.api-btn{padding:10px 14px;background:var(--grad-cyan);border:none;border-radius:8px;color:#030614;font-size:10px;font-weight:700;font-family:'Orbitron',sans-serif;cursor:pointer;white-space:nowrap}
+.api-btn:disabled{opacity:0.5}
+.api-stat{margin-top:8px;padding:8px 10px;border-radius:8px;font-size:11px;display:none}
+.api-stat.on{display:flex;align-items:center;gap:6px}
+.api-stat.ok{background:rgba(34,197,94,0.1);color:#22c55e;border:1px solid rgba(34,197,94,0.3)}
+.api-stat.err{background:rgba(239,68,68,0.1);color:#ef4444;border:1px solid rgba(239,68,68,0.3)}
+.api-stat.wait{background:rgba(0,245,255,0.1);color:var(--cyan);border:1px solid rgba(0,245,255,0.3)}
+.api-hint{font-size:10px;color:var(--text-muted);margin-top:6px}.api-hint a{color:var(--cyan)}
+
+.tool-btn{padding:6px 10px;background:rgba(168,85,247,0.15);border:1px solid rgba(168,85,247,0.3);border-radius:8px;color:var(--purple);font-size:10px;cursor:pointer;transition:all 0.2s}
+.tool-btn:hover,.tool-btn:active{background:rgba(168,85,247,0.3);border-color:var(--purple)}
+.tool-btn.recording{background:rgba(239,68,68,0.3);border-color:var(--red);color:var(--red);animation:pulse 1s infinite}
+
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{padding:6px 10px;background:rgba(13,31,60,0.5);border:1px solid var(--border);border-radius:16px;color:var(--text-secondary);font-size:11px;cursor:pointer}
+.chip.on{border-color:var(--cyan);color:#fff;background:var(--grad-cyan);box-shadow:var(--glow-cyan)}
+
+.slider-row{display:flex;align-items:center;gap:12px}
+.slider{flex:1;-webkit-appearance:none;height:5px;background:rgba(0,245,255,0.1);border-radius:3px}
+.slider::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;background:var(--grad-cyan);border-radius:50%;box-shadow:var(--glow-cyan)}
+.slider-val{font-family:'Orbitron',sans-serif;font-size:16px;font-weight:600;color:var(--cyan);min-width:40px;text-align:center}
+.slider-info{font-size:10px;color:var(--text-muted);margin-top:6px;text-align:center}
+
+.style-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.style-card{padding:8px 4px;background:rgba(13,31,60,0.5);border:1px solid var(--border);border-radius:8px;text-align:center;cursor:pointer}
+.style-card.on{border-color:var(--cyan);background:rgba(0,245,255,0.08);box-shadow:var(--glow-cyan)}
+.style-icon{font-size:20px;margin-bottom:2px}
+.style-name{font-size:9px}
+
+.theme-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.theme-card{aspect-ratio:16/10;border-radius:8px;cursor:pointer;border:2px solid transparent;position:relative;overflow:hidden}
+.theme-card.on{border-color:var(--cyan);box-shadow:var(--glow-cyan)}
+.theme-card::after{content:attr(data-name);position:absolute;bottom:0;left:0;right:0;padding:3px;background:rgba(0,0,0,0.6);font-size:8px;text-align:center;color:#fff}
+
+.output-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.out-card{padding:12px 8px;background:rgba(13,31,60,0.5);border:1px solid var(--border);border-radius:10px;text-align:center;cursor:pointer}
+.out-card.on{border-color:var(--cyan);box-shadow:var(--glow-cyan)}
+.out-card[data-v="canva"].on{border-color:var(--purple);box-shadow:0 0 20px rgba(168,85,247,0.4)}
+.out-card[data-v="html"].on{border-color:var(--green);box-shadow:0 0 20px rgba(16,185,129,0.4)}
+.out-icon{font-size:24px;margin-bottom:4px}
+.out-name{font-size:11px;font-weight:600}
+.out-desc{font-size:9px;color:var(--text-muted);margin-top:2px}
+
+.gen-sec{padding:12px;background:rgba(10,22,40,0.95);backdrop-filter:blur(16px);border-top:1px solid var(--border);position:fixed;bottom:0;left:0;right:0}
+.gen-btn{width:100%;padding:14px;background:var(--grad-cyan);border:none;border-radius:10px;color:#030614;font-size:14px;font-weight:700;font-family:'Orbitron',sans-serif;letter-spacing:1px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:var(--glow-cyan)}
+.gen-btn:active{transform:scale(0.98)}
+.gen-btn:disabled{opacity:0.5}
+.gen-btn.canva{background:var(--grad-purple);box-shadow:0 0 20px rgba(168,85,247,0.4)}
+.gen-btn.html{background:var(--grad-green);box-shadow:0 0 20px rgba(16,185,129,0.4)}
+.spinner{width:18px;height:18px;border:2px solid rgba(3,6,20,0.3);border-top-color:#030614;border-radius:50%;animation:spin 0.8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.prog{margin-top:10px;display:none}.prog.on{display:block}
+.prog-bar{height:4px;background:rgba(0,245,255,0.1);border-radius:2px;overflow:hidden}
+.prog-fill{height:100%;background:var(--grad-cyan);width:0%;transition:width 0.3s}
+.prog-txt{font-size:11px;color:var(--cyan);margin-top:6px;text-align:center}
+
+/* Modal */
+.modal-bg{position:fixed;inset:0;background:rgba(3,6,20,0.92);backdrop-filter:blur(8px);z-index:1000;display:flex;align-items:flex-end;opacity:0;visibility:hidden;transition:all 0.3s}.modal-bg.on{opacity:1;visibility:visible}
+.modal{width:100%;max-height:90vh;max-height:90dvh;background:var(--bg-secondary);border-radius:16px 16px 0 0;border:1px solid var(--border);border-bottom:none;display:flex;flex-direction:column;transform:translateY(100%);transition:transform 0.35s}.modal-bg.on .modal{transform:translateY(0)}
+.modal-head{padding:12px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:rgba(13,31,60,0.4)}
+.modal-title{font-family:'Orbitron',sans-serif;font-size:12px;color:var(--cyan);letter-spacing:1px}
+.modal-x{width:32px;height:32px;background:var(--bg-card);border:1px solid var(--border);border-radius:8px;color:var(--text-secondary);font-size:14px;cursor:pointer}
+.modal-body{flex:1;overflow-y:auto;padding:14px}
+.modal-foot{padding:12px 14px;border-top:1px solid var(--border);display:flex;gap:8px;background:rgba(13,31,60,0.4);flex-wrap:wrap}
+.m-btn{flex:1;padding:12px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:5px;min-width:80px}
+.m-btn-sec{background:var(--bg-card);border:1px solid var(--border);color:var(--text-primary)}
+.m-btn-pri{background:var(--grad-cyan);border:none;color:#030614}
+.m-btn-orange{background:var(--grad-orange);border:none;color:#fff}
+.m-btn-green{background:var(--grad-green);border:none;color:#fff}
+.m-btn-purple{background:var(--grad-purple);border:none;color:#fff}
+
+/* 設定 */
+.set-sec{margin-bottom:20px}
+.set-label{font-family:'Orbitron',sans-serif;font-size:9px;color:var(--cyan);margin-bottom:8px;letter-spacing:1px}
+.model-custom{margin-top:10px}
+.model-custom-row{display:flex;gap:6px;margin-top:6px}
+.model-custom-inp{flex:1;padding:8px 10px;background:rgba(3,6,20,0.5);border:1px solid var(--border);border-radius:6px;color:var(--text-primary);font-size:11px;font-family:monospace}
+.model-custom-btn{padding:8px 12px;background:var(--grad-purple);border:none;border-radius:6px;color:#fff;font-size:10px;font-weight:600;cursor:pointer}
+.model-hint{font-size:9px;color:var(--text-muted);margin-top:6px}
+
+/* 預覽 */
+.slides-list{display:flex;flex-direction:column;gap:10px}
+.slide-card{background:rgba(13,31,60,0.5);border-radius:10px;border:1px solid var(--border);overflow:hidden}
+.slide-head{padding:8px 12px;background:rgba(3,6,20,0.4);display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border)}
+.slide-num{font-family:'Orbitron',sans-serif;font-size:10px;color:var(--cyan)}
+.slide-type{font-size:9px;color:var(--text-muted);padding:2px 8px;background:rgba(0,245,255,0.1);border-radius:10px}
+.slide-actions{display:flex;gap:4px}
+.slide-action{width:26px;height:26px;background:var(--bg-card);border:1px solid var(--border);border-radius:5px;color:var(--text-secondary);cursor:pointer;font-size:11px;display:flex;align-items:center;justify-content:center}
+.slide-body{padding:12px}
+.slide-title{font-size:14px;font-weight:600;margin-bottom:8px}
+.slide-content{font-size:12px;color:var(--text-secondary);line-height:1.5}
+.slide-content ul{margin:6px 0;padding-left:16px}
+.slide-content li{margin-bottom:4px}
+.slide-content li::marker{color:var(--cyan)}
+.slide-notes{margin-top:10px;padding-top:10px;border-top:1px dashed var(--border);font-size:10px;color:var(--text-muted);font-style:italic}
+.slide-img{margin-top:8px;padding:6px 10px;background:rgba(168,85,247,0.1);border-radius:6px;font-size:10px;color:var(--purple)}
+
+/* 大綱 */
+.outline-card{background:rgba(13,31,60,0.5);border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:10px}
+.outline-title{font-size:13px;font-weight:600;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.outline-list{font-size:12px;color:var(--text-secondary);line-height:1.6}
+.outline-item{padding:5px 0;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:6px}
+.outline-item:last-child{border-bottom:none}
+.outline-num{font-family:'Orbitron',sans-serif;font-size:9px;color:var(--cyan);min-width:20px}
+
+/* Canva */
+.canva-modal .modal{background:var(--bg-primary)}
+.copy-card{background:rgba(13,31,60,0.6);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:12px}
+.copy-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.copy-page{font-family:'Orbitron',sans-serif;font-size:12px;color:var(--purple)}
+.copy-progress{font-size:11px;color:var(--text-muted)}
+.copy-type{display:inline-block;padding:3px 10px;background:rgba(168,85,247,0.2);color:var(--purple);border-radius:10px;font-size:10px;margin-bottom:10px}
+.copy-title{font-size:15px;font-weight:600;margin-bottom:10px;line-height:1.3}
+.copy-content{font-size:12px;color:var(--text-secondary);line-height:1.5;white-space:pre-wrap}
+.copy-notes{margin-top:10px;padding:8px;background:rgba(0,0,0,0.2);border-radius:6px;font-size:10px;color:var(--text-muted)}
+.copy-img{margin-top:8px;padding:6px 10px;background:rgba(168,85,247,0.15);border-radius:6px;font-size:10px;color:var(--purple)}
+.copy-btn{width:100%;padding:14px;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;border:none;display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:8px}
+.copy-btn:active{transform:scale(0.97)}
+.copy-btn.copy{background:var(--grad-purple);color:#fff}
+.copy-btn.copy.done{background:var(--grad-green)}
+.copy-nav{display:flex;gap:8px}
+.copy-nav .copy-btn{flex:1;padding:12px;margin:0}
+.copy-btn.nav{background:var(--bg-card);border:1px solid var(--border);color:var(--text-primary)}
+.copy-dots{display:flex;justify-content:center;gap:5px;margin:12px 0;flex-wrap:wrap}
+.copy-dot{width:7px;height:7px;border-radius:50%;background:rgba(168,85,247,0.3);cursor:pointer}
+.copy-dot.on{background:var(--purple);box-shadow:0 0 6px var(--purple)}
+.copy-dot.done{background:var(--green)}
+.copy-actions{margin-top:12px;padding-top:12px;border-top:1px solid var(--border)}
+.copy-all-btn{width:100%;padding:12px;background:var(--bg-card);border:1px solid var(--border);border-radius:8px;color:var(--text-primary);font-size:12px;cursor:pointer;margin-bottom:8px}
+.canva-link{display:block;width:100%;padding:12px;background:var(--grad-purple);border:none;border-radius:8px;color:#fff;font-size:12px;font-weight:600;text-align:center;text-decoration:none}
+
+/* HTML 播放 */
+.html-modal .modal-body{padding:0}
+.slideshow-wrap{position:relative;width:100%;aspect-ratio:16/9;background:#000;overflow:hidden}
+.slideshow{position:absolute;inset:0;overflow:hidden}
+.ss-slide{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6%;opacity:0;pointer-events:none}
+.ss-slide.on{opacity:1;pointer-events:auto}
+.ss-title{font-size:clamp(20px,4.5vw,48px);font-weight:700;text-align:center;margin-bottom:3%}
+.ss-subtitle{font-size:clamp(12px,2.2vw,24px);opacity:0.75;margin-bottom:3%;text-align:center}
+.ss-content{width:100%;max-width:85%}
+.ss-item{font-size:clamp(12px,2.2vw,22px);padding:10px 0;opacity:0;border-bottom:1px solid rgba(255,255,255,0.1)}
+.ss-item:last-child{border-bottom:none}
+.ss-num{position:absolute;bottom:2%;right:3%;font-size:clamp(9px,1.3vw,12px);opacity:0.4}
+.ss-hint{position:absolute;bottom:2%;left:50%;transform:translateX(-50%);font-size:clamp(8px,1vw,10px);opacity:0.2}
+.ss-anim-name{position:absolute;top:2%;right:3%;font-size:9px;opacity:0.3;font-family:'Orbitron',sans-serif}
+.ss-controls{display:flex;justify-content:center;align-items:center;gap:8px;padding:12px;flex-wrap:wrap}
+.ss-btn{padding:8px 14px;background:var(--bg-card);border:1px solid var(--border);border-radius:6px;color:var(--text-primary);font-size:12px;cursor:pointer}
+.ss-btn.pri{background:var(--grad-green);border:none;color:#030614;font-weight:600}
+.ss-counter{padding:8px 14px;font-family:'Orbitron',sans-serif;font-size:11px;color:var(--green)}
+.ss-next-hint{text-align:center;padding:4px;font-size:10px;color:var(--text-muted)}
+.slideshow:fullscreen,.slideshow:-webkit-full-screen{width:100vw!important;height:100vh!important}
+
+/* 計時器 */
+.ss-timer{position:absolute;top:10px;right:10px;padding:8px 14px;background:rgba(0,0,0,0.7);border-radius:8px;font-family:'Orbitron',sans-serif;font-size:18px;color:var(--cyan);display:none;z-index:10}
+.ss-timer.on{display:block}
+.ss-timer.warn{color:var(--orange);animation:timerPulse 1s infinite}
+.ss-timer.danger{color:var(--red);animation:timerPulse 0.5s infinite}
+.ss-timer-fs{position:absolute;top:20px;right:20px;padding:12px 20px;background:rgba(0,0,0,0.8);border-radius:10px;font-family:'Orbitron',sans-serif;font-size:24px;color:#00f5ff;display:none;z-index:100}
+.ss-timer-fs.on{display:block}
+.ss-timer-fs.warn{color:#f59e0b;animation:timerPulse 1s infinite}
+.ss-timer-fs.danger{color:#ef4444;animation:timerPulse 0.5s infinite}
+@keyframes timerPulse{0%,100%{opacity:1}50%{opacity:0.5}}
+
+/* 設定新元素 */
+.color-picker{width:40px;height:30px;border:none;border-radius:6px;cursor:pointer;background:transparent}
+.timer-inp{width:60px;padding:8px;background:rgba(3,6,20,0.5);border:1px solid var(--border);border-radius:8px;color:var(--cyan);font-family:'Orbitron',sans-serif;font-size:14px;text-align:center}
+
+/* 淺色主題 */
+body.light{--bg-primary:#f8fafc;--bg-secondary:#e2e8f0;--bg-card:#ffffff;--text-primary:#1e293b;--text-secondary:#475569;--text-muted:#94a3b8;--border:rgba(0,0,0,0.1)}
+body.light .splash{background:#f8fafc}
+body.light .header{background:rgba(255,255,255,0.9)}
+body.light .card{background:rgba(255,255,255,0.8)}
+body.light .gen-sec{background:rgba(255,255,255,0.95)}
+body.light .modal{background:#f8fafc}
+
+/* 測驗 Modal */
+.quiz-q{background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:12px}
+.quiz-q-title{font-weight:600;margin-bottom:10px;color:var(--cyan)}
+.quiz-opts{display:flex;flex-direction:column;gap:8px}
+.quiz-opt{padding:10px 14px;background:rgba(0,0,0,0.2);border:1px solid var(--border);border-radius:8px;cursor:pointer;font-size:13px;transition:all 0.2s}
+.quiz-opt:hover{border-color:var(--cyan)}
+.quiz-opt.correct{background:rgba(16,185,129,0.2);border-color:var(--green);color:var(--green)}
+.quiz-opt.wrong{background:rgba(239,68,68,0.2);border-color:var(--red);color:var(--red)}
+.quiz-score{text-align:center;font-family:'Orbitron',sans-serif;font-size:32px;color:var(--cyan);margin:20px 0}
+
+/* 編輯 */
+.edit-field{margin-bottom:14px}
+.edit-label{font-size:10px;color:var(--text-secondary);margin-bottom:5px;display:block}
+.edit-inp{width:100%;padding:10px;background:rgba(3,6,20,0.5);border:1px solid var(--border);border-radius:8px;color:var(--text-primary);font-size:13px;font-family:inherit}
+textarea.edit-inp{min-height:100px;resize:none;line-height:1.4}
+
+/* 歷史 */
+.hist-list{display:flex;flex-direction:column;gap:8px}
+.hist-item{background:rgba(13,31,60,0.5);border:1px solid var(--border);border-radius:10px;padding:12px;display:flex;justify-content:space-between;align-items:center}
+.hist-info{flex:1}
+.hist-title{font-size:13px;font-weight:500;margin-bottom:3px}
+.hist-meta{font-size:10px;color:var(--text-muted)}
+.hist-btns{display:flex;gap:6px}
+.hist-btn{width:32px;height:32px;background:var(--bg-card);border:1px solid var(--border);border-radius:6px;color:var(--text-secondary);cursor:pointer;font-size:13px}
+.empty{text-align:center;padding:30px;color:var(--text-muted)}
+.empty-icon{font-size:40px;margin-bottom:12px;opacity:0.3}
+
+/* 工具按鈕 */
+.tool-btn{padding:8px 12px;background:rgba(0,245,255,0.1);border:1px solid var(--border);border-radius:8px;color:var(--cyan);font-size:11px;cursor:pointer;transition:all 0.2s}
+.tool-btn:hover{background:rgba(0,245,255,0.2);border-color:var(--cyan)}
+.tool-btn:active{transform:scale(0.95)}
+.tool-btn.recording{background:rgba(239,68,68,0.2);border-color:#ef4444;color:#ef4444;animation:pulse-rec 1s infinite}
+@keyframes pulse-rec{0%,100%{opacity:1}50%{opacity:0.5}}
+
+/* 網址/數據 Modal 內容 */
+.input-modal-content{padding:16px}
+.input-modal-content textarea{width:100%;min-height:120px;padding:12px;background:rgba(3,6,20,0.5);border:1px solid var(--border);border-radius:8px;color:var(--text-primary);font-size:13px;font-family:inherit;resize:none}
+.input-modal-content p{font-size:11px;color:var(--text-muted);margin-top:8px}
+.data-example{background:rgba(0,245,255,0.05);border:1px solid var(--border);border-radius:8px;padding:10px;margin-top:10px;font-size:11px;color:var(--text-secondary);font-family:monospace;white-space:pre-wrap}
+
+/* 圖片預覽 */
+.img-preview{max-width:100%;max-height:200px;border-radius:8px;margin-top:10px;border:1px solid var(--border)}
+.file-info{padding:10px;background:rgba(0,245,255,0.05);border-radius:8px;margin-top:10px;font-size:11px;color:var(--text-secondary)}
+
+.toast-box{position:fixed;top:60px;left:12px;right:12px;z-index:2000;display:flex;flex-direction:column;gap:6px;pointer-events:none}
+.toast{padding:12px 14px;background:rgba(13,31,60,0.95);backdrop-filter:blur(8px);border-radius:10px;display:flex;align-items:center;gap:8px;font-size:12px;animation:toastIn 0.3s;pointer-events:auto;border:1px solid var(--border)}
+.toast.ok{border-left:3px solid #22c55e}
+.toast.err{border-left:3px solid #ef4444}
+.toast.warn{border-left:3px solid #f59e0b}
+@keyframes toastIn{from{transform:translateY(-16px);opacity:0}to{transform:translateY(0);opacity:1}}
+
+/* 評分結果 */
+
+/* AI 助教聊天 */
+.chat-messages{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.chat-welcome{text-align:center;color:var(--text-muted);font-size:12px;padding:20px;line-height:1.8}
+.chat-msg{max-width:85%;padding:10px 14px;border-radius:12px;font-size:13px;line-height:1.6}
+.chat-msg.user{align-self:flex-end;background:var(--grad-cyan);color:#030614}
+.chat-msg.ai{align-self:flex-start;background:rgba(13,31,60,0.8);color:var(--text-primary);border:1px solid var(--border)}
+.chat-msg.loading{opacity:0.7}
+.chat-msg.error{color:var(--red)}
+.chat-quick{display:flex;gap:6px;padding:10px;overflow-x:auto;border-top:1px solid var(--border)}
+.chat-quick button{padding:6px 12px;background:rgba(168,85,247,0.15);border:1px solid rgba(168,85,247,0.3);border-radius:16px;color:var(--purple);font-size:10px;white-space:nowrap;cursor:pointer}
+.chat-input-area{display:flex;gap:8px;padding:12px;border-top:1px solid var(--border);background:rgba(13,31,60,0.4)}
+.chat-input-area input{flex:1;padding:10px 14px;background:rgba(3,6,20,0.5);border:1px solid var(--border);border-radius:20px;color:var(--text-primary);font-size:13px}
+.chat-input-area button{padding:10px 18px;background:var(--grad-cyan);border:none;border-radius:20px;color:#030614;font-weight:600;font-size:12px;cursor:pointer}
+
+/* QR Code */
+.qr-image{width:200px;height:200px;margin:20px auto;display:block;border-radius:12px;background:#fff;padding:10px}
+.qr-info{text-align:center;margin:16px 0}
+.qr-topic{font-size:16px;font-weight:600;color:var(--text-primary);margin-bottom:4px}
+.qr-meta{font-size:12px;color:var(--text-muted)}
+.qr-btns{display:flex;gap:10px;justify-content:center;margin-top:16px}
+
+/* 學習目標 */
+
+@media(min-width:640px){
+.main{max-width:520px;margin:0 auto}
+.gen-sec{max-width:520px;left:50%;transform:translateX(-50%);border-radius:16px 16px 0 0}
+.modal{max-width:560px;margin:0 auto;border-radius:16px;max-height:85vh;border:1px solid var(--border)}
+.modal-bg{align-items:center;padding:16px}
+.html-modal .modal{max-width:850px}
+.html-modal.mobile-fs{background:rgba(0,0,0,0.98)}
+.html-modal.mobile-fs .modal{width:100vw;height:100vh;max-width:100vw;max-height:100vh;border-radius:0;margin:0}
+.html-modal.mobile-fs .modal-head{display:none}
+.html-modal.mobile-fs .modal-body{height:100vh}
+.html-modal.mobile-fs .slideshow-wrap{height:85vh;aspect-ratio:auto}
+.html-modal.mobile-fs .ss-controls{position:fixed;bottom:0;left:0;right:0;background:rgba(0,0,0,0.9);padding:8px;z-index:100}
+.html-modal.mobile-fs .ss-next-hint{display:none}
+}
+    </style>
+</head>
+<body>
+<div class="bg-grid"></div>
+<div class="bg-glow bg-glow-1"></div>
+<div class="bg-glow bg-glow-2"></div>
+
+<div class="splash" id="splash">
+    <div class="splash-logo">
+        <div class="splash-ring"></div>
+        <div class="splash-ring"></div>
+        <div class="splash-logo-inner">📊</div>
+    </div>
+    <div class="splash-text">SLIDEGENIE PRO</div>
+    <div class="splash-sub">✨ AI 簡報產生器 ✨</div>
+    <div class="splash-dots"><span></span><span></span><span></span></div>
+</div>
+
+<div class="app" id="app">
+    <header class="header">
+        <div class="logo"><div class="logo-icon">📊</div><div class="logo-text">SLIDEGENIE</div></div>
+        <div class="header-btns"><button class="h-btn" onclick="openHist()">📋</button><button class="h-btn" onclick="openSet()">⚙️</button></div>
+    </header>
+
+    <main class="main">
+        <!-- API Key -->
+        <div class="api-sec">
+            <div class="api-label">🔑 GEMINI API KEY</div>
+            <div class="api-row">
+                <input type="password" class="api-inp" id="apiInp" placeholder="貼上 API Key...">
+                <button class="api-btn" id="verifyBtn" onclick="verifyKey()">驗證</button>
+                <button class="api-btn" style="background:var(--bg-card);border:1px solid var(--border);color:var(--text-secondary)" onclick="clearKey()">✕</button>
+            </div>
+            <div class="api-stat" id="apiStat"></div>
+            <p class="api-hint">👉 <a href="https://aistudio.google.com/app/apikey" target="_blank">Google AI Studio</a> 免費取得 · 🔒 不儲存</p>
+        </div>
+
+        <div class="sec">
+            <div class="sec-title">📝 主題</div>
+            <div class="card">
+                <input type="text" class="inp" id="topicInp" placeholder="例如：牛頓運動定律">
+                <label class="inp-label">💬 補充說明</label>
+                <textarea class="inp" id="detailInp" placeholder="重點、需求..."></textarea>
+                <div class="tool-btns" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:12px">
+                    <button class="tool-btn" onclick="startVoice()">🎤 語音</button>
+                    <button class="tool-btn" onclick="document.getElementById('imgUpload').click()">📸 圖片</button>
+                    <button class="tool-btn" onclick="document.getElementById('fileUpload').click()">📄 文件</button>
+                    <button class="tool-btn" onclick="openUrlModal()">🔗 網址</button>
+                    <button class="tool-btn" onclick="openDataModal()">📊 數據</button>
+                    <button class="tool-btn" onclick="randomTopic()">🎲 隨機</button>
+                    
+                </div>
+                <input type="file" id="imgUpload" accept="image/*" style="display:none" onchange="handleImage(this)">
+                <input type="file" id="fileUpload" accept=".pdf,.doc,.docx,.txt,.md" style="display:none" onchange="handleFile(this)">
+            </div>
+        </div>
+
+        <div class="sec">
+            <div class="sec-title">👥 對象</div>
+            <div class="chips" id="audChips">
+                <div class="chip" data-v="elementary">👶 國小</div>
+                <div class="chip on" data-v="junior">🎒 國中</div>
+                <div class="chip" data-v="senior">📚 高中</div>
+                <div class="chip" data-v="college">🎓 大學</div>
+                <div class="chip" data-v="general">👨‍👩‍👧‍👦 大眾</div>
+            </div>
+        </div>
+
+        <div class="sec">
+            <div class="sec-title">🌍 語言</div>
+            <div class="chips" id="langChips">
+                <div class="chip on" data-v="zh-TW">🇹🇼 繁體中文</div>
+                <div class="chip" data-v="zh-CN">🇨🇳 简体中文</div>
+                <div class="chip" data-v="en">🇺🇸 English</div>
+                <div class="chip" data-v="ja">🇯🇵 日本語</div>
+            </div>
+        </div>
+
+        <div class="sec">
+            <div class="sec-title">🎯 難度</div>
+            <div class="chips" id="diffChips">
+                <div class="chip on" data-v="basic">🌱 基礎</div>
+                <div class="chip" data-v="intermediate">🌿 進階</div>
+                <div class="chip" data-v="advanced">🌳 專業</div>
+            </div>
+        </div>
+
+        <div class="sec">
+            <div class="sec-title">📄 頁數</div>
+            <div class="card">
+                <div class="slider-row">
+                    <input type="range" class="slider" id="countSlider" min="5" max="100" value="10">
+                    <div class="slider-val" id="countVal">10</div>
+                </div>
+                <div class="slider-info" id="timeEst">⏱️ 約 10 分鐘</div>
+            </div>
+        </div>
+
+        <div class="sec">
+            <div class="sec-title">🎨 風格</div>
+            <div class="style-grid" id="styleGrid">
+                <div class="style-card on" data-v="professional"><div class="style-icon">💼</div><div class="style-name">專業</div></div>
+                <div class="style-card" data-v="creative"><div class="style-icon">🎨</div><div class="style-name">創意</div></div>
+                <div class="style-card" data-v="minimal"><div class="style-icon">✨</div><div class="style-name">簡約</div></div>
+                <div class="style-card" data-v="fun"><div class="style-icon">🎈</div><div class="style-name">活潑</div></div>
+                <div class="style-card" data-v="tech"><div class="style-icon">🚀</div><div class="style-name">科技</div></div>
+                <div class="style-card" data-v="nature"><div class="style-icon">🌿</div><div class="style-name">自然</div></div>
+                <div class="style-card" data-v="elegant"><div class="style-icon">👑</div><div class="style-name">優雅</div></div>
+                <div class="style-card" data-v="neon"><div class="style-icon">💜</div><div class="style-name">霓虹</div></div>
+            </div>
+        </div>
+
+        <div class="sec">
+            <div class="sec-title">🌈 主題色</div>
+            <div class="card">
+                <div class="theme-grid" id="themeGrid"></div>
+            </div>
+        </div>
+
+        <div class="sec">
+            <div class="sec-title">📦 內容</div>
+            <div class="chips" id="incChips">
+                <div class="chip on" data-v="examples">💡 實例</div>
+                <div class="chip on" data-v="diagrams">📊 圖表</div>
+                <div class="chip" data-v="quiz">❓ 測驗</div>
+                <div class="chip" data-v="notes">📝 備註</div>
+                <div class="chip on" data-v="summary">📌 總結</div>
+                <div class="chip on" data-v="images">🖼️ 圖片</div>
+                <div class="chip on" data-v="emoji">😊 Emoji</div>
+                <div class="chip" data-v="timeline">📅 時間軸</div>
+                <div class="chip" data-v="compare">⚖️ 比較表</div>
+                <div class="chip" data-v="qna">❔ Q&A</div>
+            </div>
+        </div>
+
+        <div class="sec">
+            <div class="sec-title">📤 輸出</div>
+            <div class="output-grid" id="outGrid">
+                <div class="out-card on" data-v="pptx"><div class="out-icon">📊</div><div class="out-name">PPTX</div><div class="out-desc">下載</div></div>
+                <div class="out-card" data-v="canva"><div class="out-icon">🎨</div><div class="out-name">Canva</div><div class="out-desc">複製</div></div>
+                <div class="out-card" data-v="html"><div class="out-icon">🌐</div><div class="out-name">網頁</div><div class="out-desc">動畫</div></div>
+            </div>
+        </div>
+    </main>
+
+    <div class="gen-sec">
+        <button class="gen-btn" id="genBtn" onclick="generate()"><span>✨</span><span>產生簡報</span></button>
+        <div class="prog" id="prog"><div class="prog-bar"><div class="prog-fill" id="progFill"></div></div><div class="prog-txt" id="progTxt">處理中...</div></div>
+    </div>
+</div>
+
+<!-- 設定 -->
+<div class="modal-bg" id="setModal">
+    <div class="modal">
+        <div class="modal-head"><div class="modal-title">⚙️ 設定</div><button class="modal-x" onclick="closeSet()">✕</button></div>
+        <div class="modal-body">
+            <div class="set-sec">
+                <div class="set-label">🤖 AI 模型</div>
+                <div class="chips" id="modelChips">
+                    <div class="chip on" data-v="gemini-2.0-flash">2.0 Flash</div>
+                    <div class="chip" data-v="gemini-2.5-flash">2.5 Flash</div>
+                    <div class="chip" data-v="gemini-2.5-flash-lite">2.5 Lite</div>
+                </div>
+                <div class="model-custom">
+                    <div class="set-label" style="margin-top:12px">🔧 自訂模型</div>
+                    <div class="model-custom-row">
+                        <input type="text" class="model-custom-inp" id="customModelInp" placeholder="gemini-3.0-pro">
+                        <button class="model-custom-btn" onclick="useCustomModel()">套用</button>
+                    </div>
+                    <p class="model-hint" id="currentModelHint"></p>
+                </div>
+            </div>
+            <div class="set-sec">
+                <div class="set-label">🎨 自訂配色</div>
+                <div style="display:flex;gap:10px;align-items:center">
+                    <label style="font-size:11px;color:var(--text-secondary)">主色</label>
+                    <input type="color" id="customColor1" value="#667eea" class="color-picker">
+                    <label style="font-size:11px;color:var(--text-secondary)">次色</label>
+                    <input type="color" id="customColor2" value="#764ba2" class="color-picker">
+                    <button class="tool-btn" onclick="applyCustomColors()">套用</button>
+                </div>
+            </div>
+            <div class="set-sec">
+                <div class="set-label">🌙 介面主題</div>
+                <div class="chips" id="themeMode">
+                    <div class="chip on" data-v="dark" onclick="setThemeMode('dark')">🌙 深色</div>
+                    <div class="chip" data-v="light" onclick="setThemeMode('light')">☀️ 淺色</div>
+                </div>
+            </div>
+            <div class="set-sec">
+                <div class="set-label">⏱️ 播放倒數計時</div>
+                <div style="display:flex;gap:10px;align-items:center">
+                    <input type="number" id="timerMinutes" value="5" min="1" max="60" class="timer-inp">
+                    <span style="font-size:12px;color:var(--text-secondary)">分鐘</span>
+                    <div class="chips">
+                        <div class="chip" onclick="document.getElementById('timerMinutes').value=3">3分</div>
+                        <div class="chip" onclick="document.getElementById('timerMinutes').value=5">5分</div>
+                        <div class="chip" onclick="document.getElementById('timerMinutes').value=10">10分</div>
+                    </div>
+                </div>
+            </div>
+            <div class="set-sec">
+                <div class="set-label">🎬 動畫主題包</div>
+                <div class="chips" id="animTheme">
+                    <div class="chip on" data-v="random" onclick="setAnimTheme('random')">🎲 隨機</div>
+                    <div class="chip" data-v="tech" onclick="setAnimTheme('tech')">💻 科技</div>
+                    <div class="chip" data-v="cute" onclick="setAnimTheme('cute')">🎀 可愛</div>
+                    <div class="chip" data-v="formal" onclick="setAnimTheme('formal')">📊 正式</div>
+                </div>
+            </div>
+            <div class="set-sec">
+                <div class="set-label">ℹ️ 關於</div>
+                <div class="card">
+                    <p style="font-size:12px;line-height:1.5;color:var(--text-secondary)">
+                        <strong style="color:var(--cyan)">✨ SlideGenie Pro</strong><br>
+                        AI 簡報產生器 · Gemini API
+                    </p>
+                    <p style="font-size:10px;margin-top:8px;color:var(--text-muted)">
+                        v10.0 | Made with ❤️
+                    </p>
+                </div>
+            </div>
+        </div>
+        <div class="modal-foot"><button class="m-btn m-btn-pri" onclick="closeSet()" style="flex:1">✓ 關閉</button></div>
+    </div>
+</div>
+
+<!-- 歷史 -->
+<div class="modal-bg" id="histModal">
+    <div class="modal">
+        <div class="modal-head"><div class="modal-title">📋 歷史</div><button class="modal-x" onclick="closeHist()">✕</button></div>
+        <div class="modal-body"><div class="hist-list" id="histList"></div></div>
+        <div class="modal-foot">
+            <button class="m-btn m-btn-sec" onclick="closeHist()">✕ 關閉</button>
+            <button class="m-btn m-btn-orange" onclick="clearAllHist()">🗑️ 清除全部</button>
+        </div>
+    </div>
+</div>
+
+<!-- 大綱 -->
+<div class="modal-bg" id="outlineModal">
+    <div class="modal">
+        <div class="modal-head"><div class="modal-title">📋 大綱預覽</div><button class="modal-x" onclick="closeOutline()">✕</button></div>
+        <div class="modal-body"><div id="outlineContent"></div></div>
+        <div class="modal-foot">
+            <button class="m-btn m-btn-sec" onclick="closeOutline()">✕ 取消</button>
+            <button class="m-btn m-btn-orange" onclick="regenOutline()">🔄 重產</button>
+            <button class="m-btn m-btn-pri" onclick="confirmOutline()">✓ 確認</button>
+        </div>
+    </div>
+</div>
+
+<!-- 預覽 -->
+<div class="modal-bg" id="previewModal">
+    <div class="modal">
+        <div class="modal-head"><div class="modal-title">📊 預覽</div><button class="modal-x" onclick="closePreview()">✕</button></div>
+        <div class="modal-body"><div class="slides-list" id="slidesList"></div></div>
+        <div class="modal-foot" style="flex-direction:column;gap:8px">
+            <div style="display:flex;gap:6px;width:100%;justify-content:center">
+                <button class="m-btn m-btn-sec" onclick="openAiChat()">💬 助教</button>
+                <button class="m-btn m-btn-sec" onclick="generateQRCode()">📱 QR</button>
+                <button class="m-btn m-btn-sec" onclick="exportMarkdown()">📝 MD</button>
+                <button class="m-btn m-btn-sec" onclick="exportPDF()">📤 PDF</button>
+                <button class="m-btn m-btn-sec" onclick="copyAllText()">📋 複製</button>
+            </div>
+            <div style="display:flex;gap:6px;width:100%">
+                <button class="m-btn m-btn-sec" onclick="closePreview()" style="flex:1">✕</button>
+                
+                <button class="m-btn m-btn-green" onclick="generateQuiz()" style="flex:1">🎯 測驗</button>
+                <button class="m-btn m-btn-purple" onclick="openCanvaFromPreview()" style="flex:1">🎨 Canva</button>
+                <button class="m-btn m-btn-pri" onclick="downloadPPTX()" style="flex:1">📥 PPTX</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 編輯 -->
+<div class="modal-bg" id="editModal">
+    <div class="modal">
+        <div class="modal-head"><div class="modal-title">✏️ 編輯</div><button class="modal-x" onclick="closeEdit()">✕</button></div>
+        <div class="modal-body">
+            <div class="edit-field">
+                <label class="edit-label">📌 標題</label>
+                <input type="text" class="edit-inp" id="editTitle">
+            </div>
+            <div class="edit-field">
+                <label class="edit-label">📝 內容（每行一點）</label>
+                <textarea class="edit-inp" id="editContent"></textarea>
+            </div>
+            <div class="edit-field">
+                <label class="edit-label">💬 備註</label>
+                <textarea class="edit-inp" id="editNotes" style="min-height:50px"></textarea>
+            </div>
+        </div>
+        <div class="modal-foot">
+            <button class="m-btn m-btn-sec" onclick="closeEdit()">✕</button>
+            <button class="m-btn m-btn-orange" onclick="regenSlide()">🔄</button>
+            <button class="m-btn m-btn-pri" onclick="saveEdit()">💾</button>
+        </div>
+    </div>
+</div>
+
+<!-- Canva -->
+<div class="modal-bg canva-modal" id="canvaModal">
+    <div class="modal">
+        <div class="modal-head"><div class="modal-title">🎨 Canva 複製</div><button class="modal-x" onclick="closeCanva()">✕</button></div>
+        <div class="modal-body">
+            <div class="copy-card">
+                <div class="copy-header"><div class="copy-page" id="copyPage">📄 第 1 頁</div><div class="copy-progress" id="copyProg">1/10</div></div>
+                <div class="copy-type" id="copyType">封面</div>
+                <div class="copy-title" id="copyTitle">標題</div>
+                <div class="copy-content" id="copyContent">內容</div>
+                <div class="copy-notes" id="copyNotes" style="display:none"></div>
+                <div class="copy-img" id="copyImg" style="display:none"></div>
+            </div>
+            <div class="copy-hint" style="background:rgba(168,85,247,0.15);padding:10px;border-radius:8px;margin-bottom:12px;font-size:11px;color:var(--purple);text-align:center">
+                💡 分開複製，貼到 Canva 後分別設定字體大小
+            </div>
+            <div class="copy-btns-split" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
+                <button class="copy-btn copy" id="copyTitleBtn" onclick="copyTitle()">📋 標題 (56pt)</button>
+                <button class="copy-btn copy" id="copyContentBtn" onclick="copyContent()">📋 內容 (24pt)</button>
+            </div>
+            <button class="copy-btn copy" id="copyBtn" onclick="copySlide()" style="background:var(--grad-green)">📋 整頁複製</button>
+            <div class="copy-nav">
+                <button class="copy-btn nav" id="prevBtn" onclick="prevSlide()">◀</button>
+                <button class="copy-btn nav" id="nextBtn" onclick="nextSlide()">▶</button>
+            </div>
+            <div class="copy-dots" id="copyDots"></div>
+            <div class="copy-actions">
+                <button class="copy-all-btn" onclick="copyAll()">📋 複製全部</button>
+                <a class="canva-link" href="https://www.canva.com/templates/?query=presentation" target="_blank">🎨 開啟 Canva</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- HTML -->
+<div class="modal-bg html-modal" id="htmlModal">
+    <div class="modal">
+        <div class="modal-head"><div class="modal-title">🌐 動畫播放</div><button class="modal-x" onclick="closeHtml()">✕</button></div>
+        <div class="modal-body">
+            <div class="slideshow-wrap">
+                <div class="slideshow" id="slideshow"></div>
+                <div class="ss-timer" id="ssTimer"></div>
+            </div>
+            <div class="ss-controls">
+                <button class="ss-btn" onclick="ssPrev()">◀</button>
+                <div class="ss-counter" id="ssCounter">1/10</div>
+                <button class="ss-btn" onclick="ssNext()">▶</button>
+                <button class="ss-btn pri" onclick="ssNextItem()">⏩ 下一段</button>
+            </div>
+            <div class="ss-next-hint">💡 空白鍵 = 下一段動畫</div>
+            <div style="padding:10px;display:flex;justify-content:center;gap:8px;flex-wrap:wrap">
+                <button class="ss-btn" onclick="toggleTimer()" id="timerBtn">⏱️ 開始計時</button>
+                <button class="ss-btn" onclick="toggleVoice()" id="voiceBtn">🔊 語音</button>
+                <button class="ss-btn" onclick="pauseVoice()" id="pauseBtn" style="display:none">⏸️ 暫停</button>
+                <button class="ss-btn" onclick="stopVoice()" id="stopBtn" style="display:none">⏹️ 停止</button>
+                <button class="ss-btn pri" onclick="ssFullscreen()">📺 全螢幕</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 網址輸入 Modal -->
+<div class="modal-bg" id="urlModal">
+    <div class="modal">
+        <div class="modal-head"><div class="modal-title">🔗 網址轉簡報</div><button class="modal-x" onclick="closeUrlModal()">✕</button></div>
+        <div class="modal-body">
+            <div class="input-modal-content">
+                <textarea id="urlInput" placeholder="貼上網址，例如：&#10;https://zh.wikipedia.org/wiki/牛頓運動定律&#10;&#10;或貼上網頁文字內容..."></textarea>
+                <p>💡 支援 Wikipedia、新聞網站、部落格等，AI 會自動擷取重點</p>
+            </div>
+        </div>
+        <div class="modal-foot">
+            <button class="m-btn m-btn-sec" onclick="closeUrlModal()">✕ 取消</button>
+            <button class="m-btn m-btn-pri" onclick="processUrl()">✨ 分析產生</button>
+        </div>
+    </div>
+</div>
+
+<!-- 數據輸入 Modal -->
+<div class="modal-bg" id="dataModal">
+    <div class="modal">
+        <div class="modal-head"><div class="modal-title">📊 數據轉簡報</div><button class="modal-x" onclick="closeDataModal()">✕</button></div>
+        <div class="modal-body">
+            <div class="input-modal-content">
+                <textarea id="dataInput" placeholder="貼上數據，例如：&#10;2020年: 100萬&#10;2021年: 150萬&#10;2022年: 200萬&#10;2023年: 280萬"></textarea>
+                <p>💡 支援各種格式：表格、CSV、數字列表等，AI 會自動分析並建議圖表</p>
+                <div class="data-example">範例格式：
+項目A: 30%
+項目B: 45%
+項目C: 25%</div>
+            </div>
+        </div>
+        <div class="modal-foot">
+            <button class="m-btn m-btn-sec" onclick="closeDataModal()">✕ 取消</button>
+            <button class="m-btn m-btn-pri" onclick="processData()">📊 分析產生</button>
+        </div>
+    </div>
+</div>
+
+<!-- 圖片分析 Modal -->
+<div class="modal-bg" id="imgModal">
+    <div class="modal">
+        <div class="modal-head"><div class="modal-title">📸 圖片轉簡報</div><button class="modal-x" onclick="closeImgModal()">✕</button></div>
+        <div class="modal-body">
+            <div class="input-modal-content">
+                <img id="imgPreview" class="img-preview" style="display:none">
+                <div id="imgInfo" class="file-info" style="display:none"></div>
+                <p style="margin-top:12px">💡 AI 會分析圖片內容，自動產生相關簡報</p>
+            </div>
+        </div>
+        <div class="modal-foot">
+            <button class="m-btn m-btn-sec" onclick="closeImgModal()">✕ 取消</button>
+            <button class="m-btn m-btn-pri" onclick="processImage()">✨ 分析產生</button>
+        </div>
+    </div>
+</div>
+
+<!-- 文件分析 Modal -->
+<div class="modal-bg" id="fileModal">
+    <div class="modal">
+        <div class="modal-head"><div class="modal-title">📄 文件轉簡報</div><button class="modal-x" onclick="closeFileModal()">✕</button></div>
+        <div class="modal-body">
+            <div class="input-modal-content">
+                <div id="fileInfo" class="file-info"></div>
+                <div id="fileContent" style="max-height:200px;overflow-y:auto;padding:10px;background:rgba(0,0,0,0.2);border-radius:8px;margin-top:10px;font-size:12px;color:var(--text-secondary);white-space:pre-wrap"></div>
+                <p style="margin-top:12px">💡 AI 會分析文件內容，自動產生簡報大綱</p>
+            </div>
+        </div>
+        <div class="modal-foot">
+            <button class="m-btn m-btn-sec" onclick="closeFileModal()">✕ 取消</button>
+            <button class="m-btn m-btn-pri" onclick="processFile()">✨ 分析產生</button>
+        </div>
+    </div>
+</div>
+
+<!-- 評分 Modal -->
+
+<!-- AI 助教 Modal -->
+<div class="modal-bg" id="chatModal">
+    <div class="modal" style="height:85vh;max-height:85vh">
+        <div class="modal-head"><div class="modal-title">💬 AI 助教</div><button class="modal-x" onclick="closeAiChat()">✕</button></div>
+        <div class="modal-body" style="display:flex;flex-direction:column;padding:0">
+            <div id="chatMessages" class="chat-messages"></div>
+            <div class="chat-quick">
+                <button onclick="quickChat('幫我解釋這個主題的重點')">📖 重點解釋</button>
+                <button onclick="quickChat('補充相關知識')">📚 補充知識</button>
+                <button onclick="quickChat('產生3題練習題')">✏️ 練習題</button>
+                <button onclick="quickChat('學生可能問什麼問題？')">❓ 預測問題</button>
+            </div>
+            <div class="chat-input-area">
+                <input type="text" id="chatInput" placeholder="輸入問題..." onkeypress="if(event.key==='Enter')sendChat()">
+                <button onclick="sendChat()">發送</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- QR Code Modal -->
+<div class="modal-bg" id="qrModal">
+    <div class="modal">
+        <div class="modal-head"><div class="modal-title">📱 QR Code 分享</div><button class="modal-x" onclick="closeQRModal()">✕</button></div>
+        <div class="modal-body" style="text-align:center">
+            <img id="qrImage" class="qr-image" src="" alt="QR Code">
+            <div class="qr-info">
+                <div id="qrTopic" class="qr-topic"></div>
+                <div id="qrInfo" class="qr-meta"></div>
+            </div>
+            <div class="qr-btns">
+                <button class="m-btn m-btn-sec" onclick="downloadQR()">📥 下載圖片</button>
+                <button class="m-btn m-btn-pri" onclick="copyShareText()">📋 複製文字</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 學習目標 Modal -->
+
+<!-- 測驗 Modal -->
+<div class="modal-bg" id="quizModal">
+    <div class="modal">
+        <div class="modal-head"><div class="modal-title">🎯 互動測驗</div><button class="modal-x" onclick="closeQuiz()">✕</button></div>
+        <div class="modal-body" id="quizContent"></div>
+        <div class="modal-foot">
+            <button class="m-btn m-btn-sec" onclick="closeQuiz()">✕ 關閉</button>
+            <button class="m-btn m-btn-pri" onclick="submitQuiz()">✓ 提交答案</button>
+        </div>
+    </div>
+</div>
+
+<div class="toast-box" id="toastBox"></div>
+
+<script>
+const animations=[
+    {name:'淡入',style:'opacity:0',show:'opacity:1;transition:all 0.6s ease'},
+    {name:'左滑入',style:'opacity:0;transform:translateX(-80px)',show:'opacity:1;transform:translateX(0);transition:all 0.5s ease-out'},
+    {name:'右滑入',style:'opacity:0;transform:translateX(80px)',show:'opacity:1;transform:translateX(0);transition:all 0.5s ease-out'},
+    {name:'上滑入',style:'opacity:0;transform:translateY(-50px)',show:'opacity:1;transform:translateY(0);transition:all 0.5s ease-out'},
+    {name:'下滑入',style:'opacity:0;transform:translateY(50px)',show:'opacity:1;transform:translateY(0);transition:all 0.5s ease-out'},
+    {name:'放大',style:'opacity:0;transform:scale(0.3)',show:'opacity:1;transform:scale(1);transition:all 0.5s cubic-bezier(0.175,0.885,0.32,1.275)'},
+    {name:'縮小',style:'opacity:0;transform:scale(1.5)',show:'opacity:1;transform:scale(1);transition:all 0.5s ease-out'},
+    {name:'旋轉入',style:'opacity:0;transform:rotate(-180deg) scale(0.5)',show:'opacity:1;transform:rotate(0) scale(1);transition:all 0.6s ease-out'},
+    {name:'翻轉X',style:'opacity:0;transform:rotateX(90deg)',show:'opacity:1;transform:rotateX(0);transition:all 0.5s ease-out'},
+    {name:'翻轉Y',style:'opacity:0;transform:rotateY(90deg)',show:'opacity:1;transform:rotateY(0);transition:all 0.5s ease-out'},
+    {name:'彈跳',style:'opacity:0;transform:translateY(-40px)',show:'opacity:1;transform:translateY(0);transition:all 0.6s cubic-bezier(0.68,-0.55,0.265,1.55)'},
+    {name:'搖晃入',style:'opacity:0;transform:translateX(-30px) rotate(-5deg)',show:'opacity:1;transform:translateX(0) rotate(0);transition:all 0.5s ease-out'},
+    {name:'螺旋',style:'opacity:0;transform:rotate(360deg) scale(0)',show:'opacity:1;transform:rotate(0) scale(1);transition:all 0.7s ease-out'},
+    {name:'左下角',style:'opacity:0;transform:translate(-40px,40px)',show:'opacity:1;transform:translate(0,0);transition:all 0.5s ease-out'},
+    {name:'右上角',style:'opacity:0;transform:translate(40px,-40px)',show:'opacity:1;transform:translate(0,0);transition:all 0.5s ease-out'},
+    {name:'模糊入',style:'opacity:0;filter:blur(15px)',show:'opacity:1;filter:blur(0);transition:all 0.6s ease-out'},
+    {name:'斜切入',style:'opacity:0;transform:skewX(20deg) translateX(-40px)',show:'opacity:1;transform:skewX(0) translateX(0);transition:all 0.5s ease-out'},
+    {name:'3D翻頁',style:'opacity:0;transform:perspective(500px) rotateY(-90deg)',show:'opacity:1;transform:perspective(500px) rotateY(0);transition:all 0.6s ease-out'},
+    {name:'橡皮筋',style:'opacity:0;transform:scaleX(0.3)',show:'opacity:1;transform:scaleX(1);transition:all 0.5s cubic-bezier(0.175,0.885,0.32,1.275)'},
+    {name:'閃現',style:'opacity:0;transform:scale(1.2)',show:'opacity:1;transform:scale(1);transition:all 0.3s ease-out'},
+];
+
+const themes=[
+    {id:'ocean',name:'海洋藍',c1:'0c4a6e',c2:'0ea5e9',css:'linear-gradient(135deg,#0c4a6e,#0ea5e9)'},
+    {id:'purple',name:'夢幻紫',c1:'581c87',c2:'a855f7',css:'linear-gradient(135deg,#581c87,#a855f7)'},
+    {id:'sunset',name:'夕陽橘',c1:'9a3412',c2:'f97316',css:'linear-gradient(135deg,#9a3412,#f97316)'},
+    {id:'forest',name:'森林綠',c1:'14532d',c2:'22c55e',css:'linear-gradient(135deg,#14532d,#22c55e)'},
+    {id:'rose',name:'玫瑰粉',c1:'9d174d',c2:'ec4899',css:'linear-gradient(135deg,#9d174d,#ec4899)'},
+    {id:'cyber',name:'賽博霓虹',c1:'0f172a',c2:'06b6d4',css:'linear-gradient(135deg,#0f172a,#06b6d4)'},
+    {id:'gold',name:'奢華金',c1:'451a03',c2:'f59e0b',css:'linear-gradient(135deg,#451a03,#f59e0b)'},
+    {id:'mono',name:'極簡黑',c1:'18181b',c2:'52525b',css:'linear-gradient(135deg,#18181b,#52525b)'},
+    {id:'sky',name:'天空藍',c1:'0369a1',c2:'7dd3fc',css:'linear-gradient(180deg,#0369a1,#7dd3fc)'},
+    {id:'fire',name:'烈焰紅',c1:'7f1d1d',c2:'ef4444',css:'linear-gradient(135deg,#7f1d1d,#ef4444)'},
+    {id:'mint',name:'薄荷綠',c1:'0f766e',c2:'2dd4bf',css:'linear-gradient(135deg,#0f766e,#2dd4bf)'},
+    {id:'aurora',name:'極光',c1:'4c1d95',c2:'06b6d4',css:'linear-gradient(135deg,#4c1d95,#0891b2,#06b6d4)'},
+];
+
+let model='gemini-2.0-flash',apiKeyVerified=false,hist=[],slides=null,topic='',outline=null;
+let aud='junior',style='professional',themeId='ocean',output='pptx';
+let lang='zh-TW',diff='basic';
+let incs=['examples','diagrams','summary','images','emoji'];
+let copyIdx=0,copied=[];
+let ssIdx=0,ssItemIdx=-1,slideAnims=[];
+let editIdx=-1;
+let animTheme='random';
+const animPacks={random:[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19],tech:[0,5,8,9,15,16,17],cute:[4,5,10,11,18,19],formal:[0,1,2,3,4]};
+
+document.addEventListener('DOMContentLoaded',()=>{
+    loadH();renderThemes();updateModelHint();
+    setupChips('#audChips',v=>aud=v);
+    setupChips('#langChips',v=>lang=v);
+    setupChips('#diffChips',v=>diff=v);
+    setupChips('#incChips',null,true);
+    setupChips('#modelChips',v=>{model=v;updateModelHint();});
+    setupCards('#styleGrid',v=>style=v);
+    setupCards('#outGrid',v=>{output=v;updateGenBtn();});
+    const slider=document.getElementById('countSlider');
+    slider.oninput=e=>{document.getElementById('countVal').textContent=e.target.value;updateTimeEst(+e.target.value);};
+    setTimeout(()=>{document.getElementById('splash').classList.add('hidden');document.getElementById('app').classList.add('show');},2500);
+});
+
+function updateTimeEst(n){document.getElementById('timeEst').textContent=`⏱️ 約 ${n} 分鐘`;}
+function updateModelHint(){document.getElementById('currentModelHint').textContent=`📍 目前：${model}`;}
+
+// 清除 API Key
+function clearKey(){
+    document.getElementById('apiInp').value='';
+    apiKeyVerified=false;
+    document.getElementById('apiStat').className='api-stat';
+    toast('🗑️ 已清除','ok');
+}
+
+// ===== 實用工具功能 =====
+
+// 🎤 語音輸入
+let recognition=null;
+let isRecording=false;
+function startVoice(){
+    if(!('webkitSpeechRecognition' in window)&&!('SpeechRecognition' in window)){
+        toast('❌ 瀏覽器不支援語音輸入','err');return;
+    }
+    const btn=event.target;
+    if(isRecording){
+        recognition.stop();
+        btn.textContent='🎤 語音';
+        btn.classList.remove('recording');
+        isRecording=false;
+        return;
+    }
+    recognition=new (window.SpeechRecognition||window.webkitSpeechRecognition)();
+    recognition.lang='zh-TW';
+    recognition.continuous=false;
+    recognition.interimResults=true;
+    recognition.onstart=()=>{
+        btn.textContent='🔴 錄音中...';
+        btn.classList.add('recording');
+        isRecording=true;
+        toast('🎤 開始說話...','ok');
+    };
+    recognition.onresult=(e)=>{
+        const t=Array.from(e.results).map(r=>r[0].transcript).join('');
+        document.getElementById('topicInp').value=t;
+    };
+    recognition.onend=()=>{
+        btn.textContent='🎤 語音';
+        btn.classList.remove('recording');
+        isRecording=false;
+        if(document.getElementById('topicInp').value)toast('✅ 語音輸入完成','ok');
+    };
+    recognition.onerror=(e)=>{
+        btn.textContent='🎤 語音';
+        btn.classList.remove('recording');
+        isRecording=false;
+        toast('❌ 語音錯誤：'+e.error,'err');
+    };
+    recognition.start();
+}
+
+// 🎲 隨機主題
+const randomTopics=[
+    // 物理
+    '牛頓運動定律','光的反射與折射','電路與歐姆定律','能量守恆定律','波動與聲音',
+    '熱傳導與熱對流','磁場與電磁感應','力的分解與合成','簡諧運動','流體力學基礎',
+    // 化學
+    '原子結構與週期表','化學鍵與分子','酸鹼中和反應','氧化還原反應','化學平衡',
+    // 生物
+    '細胞構造與功能','光合作用','呼吸作用','DNA與遺傳','生態系統',
+    // 地科
+    '板塊運動','天氣與氣候','地球的結構','太陽系行星','月相變化',
+    // 數學
+    '畢氏定理','二次方程式','三角函數','機率與統計','座標幾何',
+    // 其他
+    '人工智慧入門','環保與永續發展','太空探索','網路安全','程式設計基礎'
+];
+function randomTopic(){
+    const t=randomTopics[Math.floor(Math.random()*randomTopics.length)];
+    document.getElementById('topicInp').value=t;
+    toast(`🎲 隨機主題：${t}`,'ok');
+}
+
+// 🔗 網址轉簡報
+let urlContent='';
+function openUrlModal(){document.getElementById('urlModal').classList.add('on');}
+function closeUrlModal(){document.getElementById('urlModal').classList.remove('on');}
+async function processUrl(){
+    const input=document.getElementById('urlInput').value.trim();
+    if(!input){toast('❌ 請輸入網址或內容','warn');return;}
+    const apiKey=document.getElementById('apiInp').value.trim();
+    if(!apiKey){toast('❌ 請先輸入 API Key','warn');return;}
+    
+    toast('🔄 分析中...','warn');
+    try{
+        const prompt=`分析以下內容，提取主題和重點：
+${input}
+
+請回傳：{"topic":"主題名稱","details":"重點摘要（100字內）"}
+只回傳JSON`;
+        const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,{
+            method:'POST',headers:{'Content-Type':'application/json'},
+            body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{temperature:0.5,maxOutputTokens:500}})
+        });
+        if(!r.ok)throw new Error('API錯誤');
+        const txt=(await r.json()).candidates[0].content.parts[0].text;
+        const m=txt.match(/\{[\s\S]*\}/);
+        if(m){
+            const d=JSON.parse(m[0]);
+            document.getElementById('topicInp').value=d.topic||'';
+            document.getElementById('detailInp').value=d.details||'';
+            toast('✅ 分析完成！','ok');
+        }
+        closeUrlModal();
+    }catch(e){toast('❌ '+e.message,'err');}
+}
+
+// 📊 數據轉簡報
+function openDataModal(){document.getElementById('dataModal').classList.add('on');}
+function closeDataModal(){document.getElementById('dataModal').classList.remove('on');}
+async function processData(){
+    const input=document.getElementById('dataInput').value.trim();
+    if(!input){toast('❌ 請輸入數據','warn');return;}
+    const apiKey=document.getElementById('apiInp').value.trim();
+    if(!apiKey){toast('❌ 請先輸入 API Key','warn');return;}
+    
+    toast('🔄 分析數據...','warn');
+    try{
+        const prompt=`分析以下數據，建議簡報主題和視覺化方式：
+${input}
+
+請回傳：{"topic":"建議主題","details":"數據分析摘要，包含建議的圖表類型（長條圖/圓餅圖/折線圖等）"}
+只回傳JSON`;
+        const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,{
+            method:'POST',headers:{'Content-Type':'application/json'},
+            body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{temperature:0.5,maxOutputTokens:500}})
+        });
+        if(!r.ok)throw new Error('API錯誤');
+        const txt=(await r.json()).candidates[0].content.parts[0].text;
+        const m=txt.match(/\{[\s\S]*\}/);
+        if(m){
+            const d=JSON.parse(m[0]);
+            document.getElementById('topicInp').value=d.topic||'';
+            document.getElementById('detailInp').value=d.details||'';
+            toast('✅ 數據分析完成！','ok');
+        }
+        closeDataModal();
+    }catch(e){toast('❌ '+e.message,'err');}
+}
+
+// 📸 圖片轉簡報
+let imageBase64='';
+function handleImage(input){
+    const file=input.files[0];
+    if(!file)return;
+    if(!file.type.startsWith('image/')){toast('❌ 請上傳圖片','err');return;}
+    const reader=new FileReader();
+    reader.onload=(e)=>{
+        imageBase64=e.target.result;
+        document.getElementById('imgPreview').src=imageBase64;
+        document.getElementById('imgPreview').style.display='block';
+        document.getElementById('imgInfo').textContent=`📸 ${file.name} (${(file.size/1024).toFixed(1)}KB)`;
+        document.getElementById('imgInfo').style.display='block';
+        document.getElementById('imgModal').classList.add('on');
+    };
+    reader.readAsDataURL(file);
+    input.value='';
+}
+function closeImgModal(){document.getElementById('imgModal').classList.remove('on');imageBase64='';}
+async function processImage(){
+    if(!imageBase64){toast('❌ 請先上傳圖片','warn');return;}
+    const apiKey=document.getElementById('apiInp').value.trim();
+    if(!apiKey){toast('❌ 請先輸入 API Key','warn');return;}
+    
+    toast('🔄 分析圖片...','warn');
+    try{
+        const base64Data=imageBase64.split(',')[1];
+        const prompt=`分析這張圖片，建議一個教學簡報主題和內容重點。
+請回傳：{"topic":"主題名稱","details":"根據圖片建議的教學內容重點"}
+只回傳JSON`;
+        const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,{
+            method:'POST',headers:{'Content-Type':'application/json'},
+            body:JSON.stringify({contents:[{parts:[
+                {inlineData:{mimeType:'image/jpeg',data:base64Data}},
+                {text:prompt}
+            ]}],generationConfig:{temperature:0.5,maxOutputTokens:500}})
+        });
+        if(!r.ok)throw new Error('API錯誤');
+        const txt=(await r.json()).candidates[0].content.parts[0].text;
+        const m=txt.match(/\{[\s\S]*\}/);
+        if(m){
+            const d=JSON.parse(m[0]);
+            document.getElementById('topicInp').value=d.topic||'';
+            document.getElementById('detailInp').value=d.details||'';
+            toast('✅ 圖片分析完成！','ok');
+        }
+        closeImgModal();
+    }catch(e){toast('❌ '+e.message,'err');}
+}
+
+// 📄 文件轉簡報
+let fileContent='';
+function handleFile(input){
+    const file=input.files[0];
+    if(!file)return;
+    document.getElementById('fileInfo').textContent=`📄 ${file.name} (${(file.size/1024).toFixed(1)}KB)`;
+    
+    if(file.name.endsWith('.txt')||file.name.endsWith('.md')){
+        const reader=new FileReader();
+        reader.onload=(e)=>{
+            fileContent=e.target.result;
+            document.getElementById('fileContent').textContent=fileContent.substring(0,1000)+(fileContent.length>1000?'...':'');
+            document.getElementById('fileModal').classList.add('on');
+        };
+        reader.readAsText(file);
+    }else{
+        fileContent='[檔案類型：'+file.name.split('.').pop().toUpperCase()+']';
+        document.getElementById('fileContent').textContent='⚠️ 僅支援 .txt 和 .md 檔案內容讀取\n其他格式請手動複製內容到補充說明';
+        document.getElementById('fileModal').classList.add('on');
+    }
+    input.value='';
+}
+function closeFileModal(){document.getElementById('fileModal').classList.remove('on');fileContent='';}
+async function processFile(){
+    if(!fileContent||fileContent.startsWith('[')){toast('❌ 無法讀取檔案內容','warn');return;}
+    const apiKey=document.getElementById('apiInp').value.trim();
+    if(!apiKey){toast('❌ 請先輸入 API Key','warn');return;}
+    
+    toast('🔄 分析文件...','warn');
+    try{
+        const prompt=`分析以下文件內容，提取主題和重點：
+${fileContent.substring(0,3000)}
+
+請回傳：{"topic":"主題名稱","details":"內容摘要重點（100字內）"}
+只回傳JSON`;
+        const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,{
+            method:'POST',headers:{'Content-Type':'application/json'},
+            body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{temperature:0.5,maxOutputTokens:500}})
+        });
+        if(!r.ok)throw new Error('API錯誤');
+        const txt=(await r.json()).candidates[0].content.parts[0].text;
+        const m=txt.match(/\{[\s\S]*\}/);
+        if(m){
+            const d=JSON.parse(m[0]);
+            document.getElementById('topicInp').value=d.topic||'';
+            document.getElementById('detailInp').value=d.details||'';
+            toast('✅ 文件分析完成！','ok');
+        }
+        closeFileModal();
+    }catch(e){toast('❌ '+e.message,'err');}
+}
+
+// ===== 互動型功能 =====
+
+// 🏆 簡報評分
+// 💬 AI 助教
+let chatHistory=[];
+function openAiChat(){
+    if(!slides||!slides.length){toast('❌ 請先產生簡報','warn');return;}
+    chatHistory=[];
+    document.getElementById('chatMessages').innerHTML='<div class="chat-welcome">👋 嗨！我是 AI 助教，可以幫你：<br>• 解釋簡報內容<br>• 補充相關知識<br>• 產生練習題目<br>• 回答學生可能的問題</div>';
+    document.getElementById('chatModal').classList.add('on');
+}
+function closeAiChat(){document.getElementById('chatModal').classList.remove('on');}
+async function sendChat(){
+    const input=document.getElementById('chatInput');
+    const msg=input.value.trim();
+    if(!msg)return;
+    const apiKey=document.getElementById('apiInp').value.trim();
+    if(!apiKey){toast('❌ 請輸入 API Key','warn');return;}
+    
+    // 顯示用戶訊息
+    const msgBox=document.getElementById('chatMessages');
+    msgBox.innerHTML+=`<div class="chat-msg user">${esc(msg)}</div>`;
+    input.value='';
+    msgBox.scrollTop=msgBox.scrollHeight;
+    
+    // 顯示載入中
+    msgBox.innerHTML+=`<div class="chat-msg ai loading">💭 思考中...</div>`;
+    
+    try{
+        const slidesSummary=slides.map(s=>`${s.title}`).join(', ');
+        chatHistory.push({role:'user',parts:[{text:msg}]});
+        
+        const systemPrompt=`你是一位專業的 AI 教學助教。目前正在協助教師準備關於「${topic}」的簡報。
+簡報包含以下頁面：${slidesSummary}
+
+請根據簡報內容回答問題，提供補充資料、教學建議或練習題目。
+回答要：簡潔、專業、適合教學使用、使用繁體中文。`;
+        
+        const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,{
+            method:'POST',headers:{'Content-Type':'application/json'},
+            body:JSON.stringify({
+                contents:[{role:'user',parts:[{text:systemPrompt}]},...chatHistory],
+                generationConfig:{temperature:0.8,maxOutputTokens:1000}
+            })
+        });
+        if(!r.ok)throw new Error('API錯誤');
+        const reply=(await r.json()).candidates[0].content.parts[0].text;
+        chatHistory.push({role:'model',parts:[{text:reply}]});
+        
+        // 移除載入中，顯示回覆
+        msgBox.querySelector('.loading')?.remove();
+        msgBox.innerHTML+=`<div class="chat-msg ai">${reply.replace(/\n/g,'<br>')}</div>`;
+        msgBox.scrollTop=msgBox.scrollHeight;
+    }catch(e){
+        msgBox.querySelector('.loading')?.remove();
+        msgBox.innerHTML+=`<div class="chat-msg ai error">❌ ${e.message}</div>`;
+    }
+}
+
+// 快速問題
+function quickChat(q){
+    document.getElementById('chatInput').value=q;
+    sendChat();
+}
+
+// 📱 QR Code 分享
+function generateQRCode(){
+    if(!slides||!slides.length){toast('❌ 請先產生簡報','warn');return;}
+    
+    // 產生簡報資料 URL（使用 data URI）
+    const data={
+        topic:topic,
+        slides:slides.map(s=>({t:s.title,c:s.content}))
+    };
+    const json=JSON.stringify(data);
+    const encoded=btoa(unescape(encodeURIComponent(json)));
+    
+    // 使用 QR Code API
+    const qrUrl=`https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent('https://slidegenie.app/view?d='+encoded.substring(0,100))}`;
+    
+    // 因為沒有後端，改用顯示簡報摘要的 QR Code
+    const shareText=`📊 ${topic}\n${slides.length} 頁簡報\n\n${slides.slice(0,3).map(s=>s.title).join('\n')}`;
+    const shareUrl=`https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent(shareText)}`;
+    
+    document.getElementById('qrImage').src=shareUrl;
+    document.getElementById('qrTopic').textContent=topic;
+    document.getElementById('qrInfo').textContent=`${slides.length} 頁簡報`;
+    document.getElementById('qrModal').classList.add('on');
+}
+function closeQRModal(){document.getElementById('qrModal').classList.remove('on');}
+function downloadQR(){
+    const img=document.getElementById('qrImage');
+    const a=document.createElement('a');
+    a.href=img.src;
+    a.download=`${topic}-QRCode.png`;
+    a.click();
+    toast('✅ QR Code 已下載','ok');
+}
+function copyShareText(){
+    const text=`📊 ${topic}\n\n簡報大綱：\n${slides.map((s,i)=>`${i+1}. ${s.title}`).join('\n')}`;
+    navigator.clipboard.writeText(text).then(()=>toast('✅ 已複製分享文字','ok'));
+}
+
+// 🎯 學習目標產生
+
+// API Key 驗證
+async function verifyKey(){
+    const k=document.getElementById('apiInp').value.trim();
+    if(!k){showApiStat('err','❌ 請輸入 API Key');return;}
+    const btn=document.getElementById('verifyBtn');
+    btn.disabled=true;btn.textContent='...';
+    showApiStat('wait','⏳ 驗證中...');
+    try{
+        const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${k}`,{
+            method:'POST',headers:{'Content-Type':'application/json'},
+            body:JSON.stringify({contents:[{parts:[{text:'hi'}]}],generationConfig:{maxOutputTokens:5}})
+        });
+        if(r.ok){apiKeyVerified=true;showApiStat('ok','✅ 驗證成功！可以開始使用');toast('✅ API Key 有效','ok');}
+        else{const e=await r.json();showApiStat('err','❌ '+(e.error?.message||'驗證失敗'));}
+    }catch(e){showApiStat('err','❌ 連線錯誤');}
+    btn.disabled=false;btn.textContent='驗證';
+}
+function showApiStat(t,m){const e=document.getElementById('apiStat');e.className='api-stat on '+t;e.innerHTML=m;}
+
+function useCustomModel(){
+    const v=document.getElementById('customModelInp').value.trim();
+    if(!v){toast('❌ 請輸入模型名稱','warn');return;}
+    model=v;
+    document.querySelectorAll('#modelChips .chip').forEach(c=>c.classList.remove('on'));
+    updateModelHint();
+    apiKeyVerified=false;
+    showApiStat('warn','⚠️ 請重新驗證 API Key');
+    toast(`✅ 已套用：${model}`,'ok');
+}
+
+function renderThemes(){
+    document.getElementById('themeGrid').innerHTML=themes.map(t=>
+        `<div class="theme-card ${t.id===themeId?'on':''}" data-id="${t.id}" data-name="${t.name}" style="background:${t.css}" onclick="selectTheme('${t.id}')"></div>`
+    ).join('');
+}
+function selectTheme(id){themeId=id;document.querySelectorAll('.theme-card').forEach(c=>c.classList.toggle('on',c.dataset.id===id));}
+
+function setupChips(sel,cb,multi){
+    document.querySelectorAll(`${sel} .chip`).forEach(c=>{
+        c.onclick=()=>{
+            if(multi){c.classList.toggle('on');incs=[...document.querySelectorAll(`${sel} .chip.on`)].map(x=>x.dataset.v);}
+            else{document.querySelectorAll(`${sel} .chip`).forEach(x=>x.classList.remove('on'));c.classList.add('on');if(cb)cb(c.dataset.v);}
+        };
+    });
+}
+function setupCards(sel,cb){
+    document.querySelectorAll(`${sel} > div`).forEach(c=>{
+        c.onclick=()=>{document.querySelectorAll(`${sel} > div`).forEach(x=>x.classList.remove('on'));c.classList.add('on');cb(c.dataset.v);};
+    });
+}
+function updateGenBtn(){
+    const b=document.getElementById('genBtn');
+    b.className='gen-btn'+(output==='canva'?' canva':output==='html'?' html':'');
+    b.innerHTML=`<span>${output==='canva'?'🎨':output==='html'?'🌐':'✨'}</span><span>產生簡報</span>`;
+}
+
+function openSet(){document.getElementById('setModal').classList.add('on');}
+function closeSet(){document.getElementById('setModal').classList.remove('on');}
+
+function loadH(){const d=localStorage.getItem('sg_hist');if(d)hist=JSON.parse(d);}
+function saveH(){localStorage.setItem('sg_hist',JSON.stringify(hist));}
+function addH(t,s){hist.unshift({id:Date.now(),topic:t,slides:s,at:new Date().toISOString()});if(hist.length>20)hist=hist.slice(0,20);saveH();}
+function openHist(){renderH();document.getElementById('histModal').classList.add('on');}
+function closeHist(){document.getElementById('histModal').classList.remove('on');}
+function clearAllHist(){
+    if(!confirm('確定要清除所有歷史記錄嗎？'))return;
+    hist=[];
+    localStorage.removeItem('sg_hist');
+    renderH();
+    toast('🗑️ 已清除所有歷史','ok');
+}
+function renderH(){
+    const c=document.getElementById('histList');
+    if(!hist.length){c.innerHTML='<div class="empty"><div class="empty-icon">📋</div>尚無記錄</div>';return;}
+    c.innerHTML=hist.map(h=>`<div class="hist-item"><div class="hist-info"><div class="hist-title">${esc(h.topic)}</div><div class="hist-meta">📄 ${h.slides.length}頁 · ${new Date(h.at).toLocaleDateString('zh-TW')}</div></div><div class="hist-btns"><button class="hist-btn" onclick="viewH(${h.id})">👁️</button><button class="hist-btn" onclick="delH(${h.id})">🗑️</button></div></div>`).join('');
+}
+function viewH(id){const h=hist.find(x=>x.id===id);if(h){topic=h.topic;slides=h.slides;closeHist();showPreview();}}
+function delH(id){if(!confirm('刪除？'))return;hist=hist.filter(x=>x.id!==id);saveH();renderH();toast('✅ 已刪除','ok');}
+
+async function generate(){
+    const apiKey=document.getElementById('apiInp').value.trim();
+    topic=document.getElementById('topicInp').value.trim();
+    if(!apiKey){toast('❌ 請輸入 API Key','warn');return;}
+    if(!document.getElementById('topicInp').value.trim()){toast('❌ 請輸入主題','warn');return;}
+    
+    const btn=document.getElementById('genBtn'),prog=document.getElementById('prog'),fill=document.getElementById('progFill'),txt=document.getElementById('progTxt');
+    btn.disabled=true;btn.innerHTML='<div class="spinner"></div><span>產生中...</span>';
+    prog.classList.add('on');fill.style.width='20%';txt.textContent='📋 產生大綱...';
+    
+    try{
+        outline=await genOutline(apiKey);
+        fill.style.width='100%';txt.textContent='✅ 大綱完成';
+        setTimeout(()=>{
+            btn.disabled=false;updateGenBtn();
+            prog.classList.remove('on');fill.style.width='0%';
+            showOutline();
+        },500);
+    }catch(e){
+        toast('❌ '+e.message,'err');
+        btn.disabled=false;updateGenBtn();prog.classList.remove('on');
+    }
+}
+
+async function genOutline(apiKey){
+    const detail=document.getElementById('detailInp').value.trim();
+    const count=+document.getElementById('countSlider').value;
+    const audMap={elementary:'國小生',junior:'國中生',senior:'高中生',college:'大學生',general:'一般大眾'};
+    const styMap={professional:'專業正式',creative:'創意活潑',minimal:'簡約精緻',fun:'輕鬆有趣',tech:'科技未來',nature:'自然清新',elegant:'優雅高級',neon:'霓虹炫彩'};
+    const langMap={'zh-TW':'繁體中文','zh-CN':'简体中文','en':'English','ja':'日本語'};
+    const diffMap={basic:'基礎入門',intermediate:'進階延伸',advanced:'專業深入'};
+    
+    const prompt=`產生簡報大綱：
+主題：${document.getElementById('topicInp').value.trim()}
+${detail?'補充：'+detail:''}
+對象：${audMap[aud]}
+語言：${langMap[lang]}（請用此語言撰寫所有內容）
+難度：${diffMap[diff]}
+風格：${styMap[style]}
+頁數：${count}頁
+${incs.includes('emoji')?'適時加emoji':''}
+${incs.includes('timeline')?'包含時間軸頁面':''}
+${incs.includes('compare')?'包含比較表頁面':''}
+${incs.includes('qna')?'包含Q&A問答頁面':''}
+
+格式：{"outline":[{"page":1,"type":"封面/內容/總結/時間軸/比較/Q&A","title":"標題"},...]}
+只回傳JSON`;
+
+    const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,{
+        method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{temperature:0.7,maxOutputTokens:4096}})
+    });
+    if(!r.ok){const e=await r.json();throw new Error(e.error?.message||'API錯誤');}
+    const txt=(await r.json()).candidates[0].content.parts[0].text;
+    const m=txt.match(/\{[\s\S]*\}/);
+    if(!m)throw new Error('解析失敗');
+    return JSON.parse(m[0]);
+}
+
+function showOutline(){
+    document.getElementById('outlineContent').innerHTML=`<div class="outline-card"><div class="outline-title">📊 ${esc(topic)}</div><div class="outline-list">${outline.outline.map(o=>`<div class="outline-item"><span class="outline-num">${o.page}</span>${esc(o.title)}</div>`).join('')}</div></div>`;
+    document.getElementById('outlineModal').classList.add('on');
+}
+function closeOutline(){document.getElementById('outlineModal').classList.remove('on');}
+function regenOutline(){closeOutline();generate();}
+async function confirmOutline(){closeOutline();await genSlides();}
+
+async function genSlides(){
+    const apiKey=document.getElementById('apiInp').value.trim();
+    const count=outline.outline.length;
+    
+    const btn=document.getElementById('genBtn'),prog=document.getElementById('prog'),fill=document.getElementById('progFill'),txt=document.getElementById('progTxt');
+    btn.disabled=true;btn.innerHTML='<div class="spinner"></div><span>產生中...</span>';
+    prog.classList.add('on');
+    
+    try{
+        let all=[];const BS=25,TB=Math.ceil(count/BS);
+        for(let b=0;b<TB;b++){
+            const st=b*BS,ed=Math.min((b+1)*BS,count);
+            const batch=outline.outline.slice(st,ed);
+            fill.style.width=((b+0.5)/TB*80)+'%';
+            txt.textContent=TB>1?`📄 ${b+1}/${TB} 批...`:'📄 產生中...';
+            const bs=await callAPI(apiKey,batch);
+            all=all.concat(bs);
+            if(b<TB-1)await sleep(1000);
+        }
+        fill.style.width='100%';txt.textContent=`✅ 完成 ${all.length} 頁`;
+        slides=all;addH(topic,all);
+        
+        setTimeout(()=>{
+            if(output==='canva')openCanva();
+            else if(output==='html')openHtml();
+            else showPreview();
+            btn.disabled=false;updateGenBtn();
+            prog.classList.remove('on');fill.style.width='0%';
+        },500);
+    }catch(e){
+        toast('❌ '+e.message,'err');
+        btn.disabled=false;updateGenBtn();prog.classList.remove('on');
+    }
+}
+
+async function callAPI(apiKey,batch){
+    const audMap={elementary:'國小生',junior:'國中生',senior:'高中生',college:'大學生',general:'一般大眾'};
+    const styMap={professional:'專業正式',creative:'創意活潑',minimal:'簡約精緻',fun:'輕鬆有趣',tech:'科技未來',nature:'自然清新',elegant:'優雅高級',neon:'霓虹炫彩'};
+    const langMap={'zh-TW':'繁體中文','zh-CN':'简体中文','en':'English','ja':'日本語'};
+    const diffMap={basic:'基礎入門',intermediate:'進階延伸',advanced:'專業深入'};
+    const incMap={examples:'💡實例',diagrams:'📊圖表',quiz:'❓測驗',notes:'📝備註',summary:'📌總結',images:'🖼️圖片關鍵字',emoji:'😊Emoji',timeline:'📅時間軸',compare:'⚖️比較表',qna:'❔Q&A'};
+    
+    const prompt=`產生簡報內容：
+主題：${document.getElementById('topicInp').value.trim()}
+對象：${audMap[aud]}
+語言：${langMap[lang]}（請用此語言撰寫所有內容）
+難度：${diffMap[diff]}
+風格：${styMap[style]}
+需求：${incs.map(i=>incMap[i]||i).join('、')}
+${incs.includes('emoji')?'每頁加1-2個emoji':''}
+
+大綱：
+${batch.map(o=>`第${o.page}頁[${o.type}]：${o.title}`).join('\n')}
+
+格式：{"slides":[{"number":1,"type":"封面","title":"標題","subtitle":"副標題","content":["重點1","重點2"],"notes":"備註","imageKeyword":"圖片關鍵字"}]}
+只回傳JSON`;
+
+    const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,{
+        method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{temperature:0.7,maxOutputTokens:8192}})
+    });
+    if(!r.ok){const e=await r.json();throw new Error(e.error?.message||'API錯誤');}
+    const txt=(await r.json()).candidates[0].content.parts[0].text;
+    const m=txt.match(/\{[\s\S]*\}/);
+    if(!m)throw new Error('解析失敗');
+    return JSON.parse(m[0]).slides;
+}
+
+function showPreview(){
+    document.getElementById('slidesList').innerHTML=slides.map((s,i)=>`
+        <div class="slide-card">
+            <div class="slide-head">
+                <span class="slide-num">📄 ${s.number}</span>
+                <div style="display:flex;align-items:center;gap:6px">
+                    <span class="slide-type">${s.type}</span>
+                    <button class="slide-action" onclick="openEdit(${i})">✏️</button>
+                </div>
+            </div>
+            <div class="slide-body">
+                <div class="slide-title">${esc(s.title)}</div>
+                ${s.subtitle?`<div style="color:var(--text-muted);margin-bottom:6px;font-size:11px">${esc(s.subtitle)}</div>`:''}
+                <div class="slide-content">${Array.isArray(s.content)?'<ul>'+s.content.map(c=>`<li>${esc(c)}</li>`).join('')+'</ul>':esc(s.content||'')}</div>
+                ${s.notes?`<div class="slide-notes">💬 ${esc(s.notes)}</div>`:''}
+                ${s.imageKeyword?`<div class="slide-img">🖼️ ${esc(s.imageKeyword)}</div>`:''}
+            </div>
+        </div>
+    `).join('');
+    document.getElementById('previewModal').classList.add('on');
+}
+function closePreview(){document.getElementById('previewModal').classList.remove('on');}
+function openCanvaFromPreview(){closePreview();openCanva();}
+
+function openEdit(idx){
+    editIdx=idx;const s=slides[idx];
+    document.getElementById('editTitle').value=s.title;
+    document.getElementById('editContent').value=Array.isArray(s.content)?s.content.join('\n'):s.content||'';
+    document.getElementById('editNotes').value=s.notes||'';
+    document.getElementById('editModal').classList.add('on');
+}
+function closeEdit(){document.getElementById('editModal').classList.remove('on');editIdx=-1;}
+function saveEdit(){
+    if(editIdx<0)return;
+    slides[editIdx].title=document.getElementById('editTitle').value;
+    const content=document.getElementById('editContent').value.trim();
+    slides[editIdx].content=content?content.split('\n').filter(x=>x.trim()):[];
+    slides[editIdx].notes=document.getElementById('editNotes').value.trim()||undefined;
+    closeEdit();showPreview();toast('✅ 已儲存','ok');
+}
+async function regenSlide(){
+    if(editIdx<0)return;
+    const apiKey=document.getElementById('apiInp').value.trim();
+    if(!apiKey){toast('❌ 請輸入 API Key','warn');return;}
+    const s=slides[editIdx];
+    toast('🔄 重新產生...','warn');
+    try{
+        const prompt=`重新產生簡報頁面：
+主題：${document.getElementById('topicInp').value.trim()}，第${s.number}頁[${s.type}]，原標題：${s.title}
+${incs.includes('emoji')?'加emoji':''}
+格式：{"title":"標題","content":["重點"],"notes":"備註"}
+只回傳JSON`;
+        const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,{
+            method:'POST',headers:{'Content-Type':'application/json'},
+            body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{temperature:0.9,maxOutputTokens:1024}})
+        });
+        if(!r.ok)throw new Error('API錯誤');
+        const txt=(await r.json()).candidates[0].content.parts[0].text;
+        const m=txt.match(/\{[\s\S]*\}/);
+        if(!m)throw new Error('解析失敗');
+        const d=JSON.parse(m[0]);
+        slides[editIdx].title=d.title||s.title;
+        slides[editIdx].content=d.content||s.content;
+        slides[editIdx].notes=d.notes||s.notes;
+        closeEdit();showPreview();toast('✅ 已重新產生','ok');
+    }catch(e){toast('❌ '+e.message,'err');}
+}
+
+function downloadPPTX(){
+    if(!slides||!slides.length){toast('❌ 無簡報','err');return;}
+    if(typeof PptxGenJS==='undefined'){toast('❌ PPTX 函式庫未載入，請重新整理','err');return;}
+    toast('📥 產生 PPTX...','warn');
+    const theme=themes.find(t=>t.id===themeId)||themes[0];
+    try{
+        const pptx=new PptxGenJS();
+        pptx.layout='LAYOUT_16x9';
+        pptx.title=topic||'簡報';
+        slides.forEach(sl=>{
+            const s=pptx.addSlide();
+            const isCover=sl.type==='封面'||sl.type==='總結';
+            if(isCover){
+                s.background={color:theme.c1};
+            }else{s.background={color:'FFFFFF'};}
+            if(sl.type==='封面'){
+                s.addText(sl.title||'',{x:0.5,y:2,w:9,h:1.2,fontSize:36,bold:true,color:'FFFFFF',align:'center'});
+                if(sl.subtitle)s.addText(sl.subtitle,{x:0.5,y:3.3,w:9,h:0.6,fontSize:18,color:'FFFFFF',align:'center'});
+            }else if(sl.type==='總結'){
+                s.addText(sl.title||'',{x:0.5,y:0.6,w:9,h:0.8,fontSize:28,bold:true,color:'FFFFFF',align:'center'});
+                if(Array.isArray(sl.content)&&sl.content.length){
+                    s.addText(sl.content.map(x=>'✓ '+x).join('\n'),{x:1,y:1.8,w:8,h:3.5,fontSize:16,color:'FFFFFF',lineSpacing:28});
+                }
+            }else{
+                s.addShape('rect',{x:0,y:0,w:10,h:1.1,fill:{type:'solid',color:theme.c1}});
+                s.addText(sl.title||'',{x:0.4,y:0.2,w:9,h:0.7,fontSize:22,bold:true,color:'FFFFFF'});
+                if(Array.isArray(sl.content)&&sl.content.length){
+                    s.addText(sl.content.map(x=>({text:x||'',options:{bullet:true}})),{x:0.4,y:1.3,w:9,h:4,fontSize:14,color:'333333',paraSpaceAfter:8});
+                }
+            }
+            s.addText(String(sl.number||''),{x:9.2,y:5.2,w:0.5,h:0.3,fontSize:11,color:'94A3B8',align:'right'});
+        });
+        pptx.writeFile({fileName:(topic||'簡報')+'.pptx'}).then(()=>{
+            toast('✅ PPTX 已下載','ok');
+            closePreview();
+        }).catch(e=>toast('❌ 下載失敗','err'));
+    }catch(e){console.error(e);toast('❌ PPTX錯誤：'+e.message,'err');}
+}
+
+// 匯出 Markdown
+function exportMarkdown(){
+    if(!slides||!slides.length){toast('❌ 無簡報','err');return;}
+    let md=`# ${topic}\n\n`;
+    md+=`> 🎯 對象：${aud} | 🎨 風格：${style} | 📄 ${slides.length} 頁\n\n---\n\n`;
+    
+    slides.forEach(s=>{
+        if(s.type==='封面'){
+            md+=`## 🎬 ${s.title}\n\n`;
+            if(s.subtitle)md+=`*${s.subtitle}*\n\n`;
+        }else if(s.type==='總結'){
+            md+=`## 📌 ${s.title}\n\n`;
+            if(Array.isArray(s.content))md+=s.content.map(c=>`- ✓ ${c}`).join('\n')+'\n\n';
+        }else{
+            md+=`## ${s.number}. ${s.title}\n\n`;
+            if(s.subtitle)md+=`*${s.subtitle}*\n\n`;
+            if(Array.isArray(s.content))md+=s.content.map(c=>`- ${c}`).join('\n')+'\n\n';
+            else if(s.content)md+=s.content+'\n\n';
+        }
+        if(s.notes)md+=`> 💬 ${s.notes}\n\n`;
+        if(s.imageKeyword)md+=`> 🖼️ 圖片建議：${s.imageKeyword}\n\n`;
+        md+='---\n\n';
+    });
+    
+    // 下載
+    const blob=new Blob([md],{type:'text/markdown'});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');
+    a.href=url;a.download=`${topic}.md`;
+    document.body.appendChild(a);a.click();document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    toast('✅ Markdown 已下載','ok');
+}
+
+// Canva - 修正格式：標題用大字，內容用小字
+function openCanva(){
+    if(!slides||!slides.length){toast('❌ 請先產生簡報','warn');return;}
+    copyIdx=0;
+    copied=new Array(slides.length).fill(false);
+    renderCopyDots();
+    renderCopySlide();
+    document.getElementById('canvaModal').classList.add('on');
+}
+function closeCanva(){document.getElementById('canvaModal').classList.remove('on');}
+function renderCopySlide(){
+    const s=slides[copyIdx];
+    document.getElementById('copyPage').textContent=`📄 第 ${s.number} 頁`;
+    document.getElementById('copyProg').textContent=`${copyIdx+1}/${slides.length}`;
+    document.getElementById('copyType').textContent=s.type;
+    document.getElementById('copyTitle').textContent=s.title;
+    
+    let content='';
+    if(s.subtitle)content+=s.subtitle+'\n\n';
+    if(Array.isArray(s.content))content+=s.content.map(c=>'• '+c).join('\n');
+    else if(s.content)content+=s.content;
+    document.getElementById('copyContent').textContent=content;
+    
+    const notesEl=document.getElementById('copyNotes');
+    if(s.notes){notesEl.style.display='block';notesEl.textContent='💬 '+s.notes;}else{notesEl.style.display='none';}
+    const imgEl=document.getElementById('copyImg');
+    if(s.imageKeyword){imgEl.style.display='block';imgEl.textContent='🖼️ '+s.imageKeyword;}else{imgEl.style.display='none';}
+    
+    document.getElementById('prevBtn').disabled=copyIdx===0;
+    document.getElementById('nextBtn').disabled=copyIdx===slides.length-1;
+    const copyBtn=document.getElementById('copyBtn');
+    if(copied[copyIdx]){copyBtn.classList.add('done');copyBtn.innerHTML='✅ 已複製';}
+    else{copyBtn.classList.remove('done');copyBtn.innerHTML='📋 複製這一頁';}
+    updateCopyDots();
+}
+function renderCopyDots(){document.getElementById('copyDots').innerHTML=slides.map((_,i)=>`<div class="copy-dot" data-i="${i}"></div>`).join('');document.querySelectorAll('.copy-dot').forEach(d=>d.onclick=()=>{copyIdx=+d.dataset.i;renderCopySlide();});}
+function updateCopyDots(){document.querySelectorAll('.copy-dot').forEach((d,i)=>{d.classList.toggle('on',i===copyIdx);d.classList.toggle('done',copied[i]);});}
+
+// 只複製標題（貼到 Canva 後設 56pt）
+async function copyTitle(){
+    const s=slides[copyIdx];
+    let txt=s.title;
+    if(s.subtitle)txt+='\n'+s.subtitle;
+    try{await navigator.clipboard.writeText(txt);}catch(e){const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);}
+    toast(`✅ 標題已複製 → 貼到 Canva 設 56pt`,'ok');
+    document.getElementById('copyTitleBtn').textContent='✅ 已複製';
+    setTimeout(()=>{document.getElementById('copyTitleBtn').textContent='📋 標題 (56pt)';},2000);
+}
+
+// 只複製內容（貼到 Canva 後設 24pt）
+async function copyContent(){
+    const s=slides[copyIdx];
+    const txt=Array.isArray(s.content)?s.content.map(c=>'• '+c).join('\n'):s.content||'';
+    try{await navigator.clipboard.writeText(txt);}catch(e){const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);}
+    toast(`✅ 內容已複製 → 貼到 Canva 設 24pt`,'ok');
+    document.getElementById('copyContentBtn').textContent='✅ 已複製';
+    setTimeout(()=>{document.getElementById('copyContentBtn').textContent='📋 內容 (24pt)';},2000);
+}
+
+// 整頁複製
+async function copySlide(){
+    const s=slides[copyIdx];
+    const titleTxt=s.title+(s.subtitle?'\n'+s.subtitle:'');
+    const contentTxt=Array.isArray(s.content)?s.content.map(c=>'• '+c).join('\n'):s.content||'';
+    const txt=titleTxt+'\n\n'+contentTxt;
+    try{await navigator.clipboard.writeText(txt);}catch(e){const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);}
+    copied[copyIdx]=true;
+    toast(`✅ 第 ${s.number} 頁整頁複製`,'ok');
+    renderCopySlide();
+    if(copyIdx<slides.length-1)setTimeout(()=>{copyIdx++;renderCopySlide();},800);
+}
+function prevSlide(){if(copyIdx>0){copyIdx--;renderCopySlide();}}
+function nextSlide(){if(copyIdx<slides.length-1){copyIdx++;renderCopySlide();}}
+async function copyAll(){
+    const txt=slides.map(s=>{
+        const titleTxt=s.title+(s.subtitle?'\n'+s.subtitle:'');
+        const contentTxt=Array.isArray(s.content)?s.content.map(c=>'• '+c).join('\n'):s.content||'';
+        return `═══ 第 ${s.number} 頁 ═══\n\n${titleTxt}\n\n${contentTxt}`;
+    }).join('\n\n\n');
+    try{await navigator.clipboard.writeText(txt);}catch(e){const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);}
+    toast('✅ 全部已複製','ok');
+    copied=copied.map(()=>true);
+    updateCopyDots();
+}
+
+// HTML 播放
+function openHtml(){
+    if(!slides||!slides.length){toast('❌ 請先產生簡報','warn');return;}
+    if(!animations||!animations.length){toast('❌ 動畫資料錯誤','err');return;}
+    toast('🌐 載入動畫播放...','warn');
+    ssIdx=0;ssItemIdx=-1;
+    const pack=animPacks[animTheme]||animPacks.random;
+    try{
+        slideAnims=slides.map(s=>{
+            const items=Array.isArray(s.content)?s.content.length:s.content?1:0;
+            const rnd=()=>pack[Math.floor(Math.random()*pack.length)];
+            return{title:rnd(),subtitle:rnd(),items:Array(items).fill(0).map(()=>rnd())};
+        });
+        renderSS();
+        document.getElementById('htmlModal').classList.add('on');
+        document.getElementById('ssTimer').classList.remove('on','warn','danger');
+        if(timerRunning){clearInterval(timerInterval);timerRunning=false;}
+    }catch(e){
+        console.error('openHtml error:',e);
+        toast('❌ 載入失敗：'+e.message,'err');
+    }
+}
+function closeHtml(){
+    document.getElementById('htmlModal').classList.remove('on');
+    if(timerRunning){clearInterval(timerInterval);timerRunning=false;}
+    if(voiceEnabled)speechSynthesis.cancel();
+}
+
+function renderSS(){
+    try{
+        const theme=themes.find(t=>t.id===themeId)||themes[0];
+        let slidesHtml=slides.map((s,i)=>{
+            const anim=slideAnims[i]||{title:0,subtitle:0,items:[]};
+            const titleAnim=animations[anim.title]||animations[0];
+            const subAnim=animations[anim.subtitle]||animations[0];
+            let items='';
+            if(Array.isArray(s.content)){
+                items=s.content.map((c,j)=>{
+                    const itemAnim=animations[anim.items[j]]||animations[0];
+                    return `<div class="ss-item" data-idx="${j}" style="${itemAnim.style}" data-show="${itemAnim.show}">• ${esc(c)}</div>`;
+                }).join('');
+            }else if(s.content){
+                const itemAnim=animations[anim.items[0]]||animations[0];
+                items=`<div class="ss-item" data-idx="0" style="${itemAnim.style}" data-show="${itemAnim.show}">${esc(s.content)}</div>`;
+            }
+            return `<div class="ss-slide ${i===0?'on':''}" style="background:${theme.css};color:#fff" data-i="${i}">
+                <div class="ss-title" style="${titleAnim.style}" data-show="${titleAnim.show}">${esc(s.title||'')}</div>
+                ${s.subtitle?`<div class="ss-subtitle" style="${subAnim.style}" data-show="${subAnim.show}">${esc(s.subtitle)}</div>`:''}
+                <div class="ss-content">${items}</div>
+                <div class="ss-num">${s.number||i+1}/${slides.length}</div>
+                <div class="ss-hint">點擊 = 下一段</div>
+            </div>`;
+        }).join('');
+        slidesHtml+=`<div class="ss-timer-fs" id="ssTimerFS"></div>`;
+        document.getElementById('slideshow').innerHTML=slidesHtml;
+        updateSS();
+        toast('✅ 簡報已載入','ok');
+    }catch(e){
+        console.error('renderSS error:',e);
+        toast('❌ 簡報渲染失敗','err');
+    }
+}
+
+function updateSS(){
+    document.querySelectorAll('.ss-slide').forEach((s,i)=>s.classList.toggle('on',i===ssIdx));
+    document.getElementById('ssCounter').textContent=`${ssIdx+1}/${slides.length}`;
+    ssItemIdx=-1;
+    if(voiceEnabled&&slides&&slides[ssIdx])speakSlide(slides[ssIdx]);
+}
+
+function ssNextItem(){
+    const slide=document.querySelector(`.ss-slide[data-i="${ssIdx}"]`);
+    if(!slide)return;
+    const title=slide.querySelector('.ss-title');
+    const subtitle=slide.querySelector('.ss-subtitle');
+    const items=slide.querySelectorAll('.ss-item');
+    const animNameEl=document.getElementById('animName'+ssIdx);
+    ssItemIdx++;
+    if(ssItemIdx===0){
+        if(title){title.style.cssText=title.dataset.show;animNameEl.textContent=animations[slideAnims[ssIdx].title].name;}
+    }else if(ssItemIdx===1&&subtitle){
+        subtitle.style.cssText=subtitle.dataset.show;animNameEl.textContent=animations[slideAnims[ssIdx].subtitle].name;
+    }else{
+        const itemIdx=subtitle?ssItemIdx-2:ssItemIdx-1;
+        if(itemIdx<items.length){
+            items[itemIdx].style.cssText=items[itemIdx].dataset.show;
+            animNameEl.textContent=animations[slideAnims[ssIdx].items[itemIdx]].name;
+        }else{
+            if(ssIdx<slides.length-1){ssIdx++;updateSS();}
+        }
+    }
+}
+
+function ssPrev(){if(ssIdx>0){ssIdx--;updateSS();}}
+function ssNext(){if(ssIdx<slides.length-1){ssIdx++;updateSS();}}
+function ssFullscreen(){
+    const el=document.getElementById('slideshow');
+    const wrap=document.getElementById('htmlModal');
+    // 嘗試各種全螢幕 API
+    if(el.requestFullscreen){
+        el.requestFullscreen().catch(()=>mobileFullscreen());
+    }else if(el.webkitRequestFullscreen){
+        el.webkitRequestFullscreen();
+    }else if(el.webkitEnterFullscreen){
+        el.webkitEnterFullscreen();
+    }else if(document.documentElement.webkitRequestFullscreen){
+        document.documentElement.webkitRequestFullscreen();
+    }else{
+        // 手機備用方案：模擬全螢幕
+        mobileFullscreen();
+    }
+}
+function mobileFullscreen(){
+    const modal=document.getElementById('htmlModal');
+    const wrap=document.querySelector('.slideshow-wrap');
+    if(modal.classList.contains('mobile-fs')){
+        modal.classList.remove('mobile-fs');
+        toast('📱 退出全螢幕','ok');
+    }else{
+        modal.classList.add('mobile-fs');
+        toast('📱 手機全螢幕模式（再按一次退出）','ok');
+    }
+}
+
+function esc(t){if(!t)return'';const d=document.createElement('div');d.textContent=t;return d.innerHTML;}
+function sleep(ms){return new Promise(r=>setTimeout(r,ms));}
+function toast(m,t='ok'){const el=document.createElement('div');el.className='toast '+t;el.innerHTML=m;document.getElementById('toastBox').appendChild(el);setTimeout(()=>{el.style.opacity='0';setTimeout(()=>el.remove(),300);},2500);}
+
+
+document.querySelectorAll('.modal-bg').forEach(m=>m.onclick=e=>{if(e.target===m)m.classList.remove('on');});
+
+document.addEventListener('keydown',e=>{
+    if(!document.getElementById('htmlModal').classList.contains('on'))return;
+    if(e.key===' '){e.preventDefault();ssNextItem();}
+    if(e.key==='ArrowRight'){e.preventDefault();ssNextItem();}
+    if(e.key==='ArrowLeft'){e.preventDefault();ssPrev();}
+    if(e.key==='ArrowDown'){e.preventDefault();ssNext();}
+});
+
+document.getElementById('slideshow')?.addEventListener('click',ssNextItem);
+
+// ===== v10 新功能 =====
+
+// 📤 匯出 PDF
+function exportPDF(){
+    if(!slides||!slides.length){toast('❌ 無簡報','err');return;}
+    toast('📤 產生 PDF...','warn');
+    toast('📤 產生 PDF 中...','warn');
+    const win=window.open('','_blank');
+    const theme=themes.find(t=>t.id===themeId)||themes[0];
+    let html=`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${topic}</title>
+<style>
+@page{size:landscape;margin:0}
+body{margin:0;font-family:'Noto Sans TC',sans-serif}
+.slide{width:100vw;height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;page-break-after:always;padding:40px;box-sizing:border-box}
+.cover{background:linear-gradient(135deg,#${theme.c1},#${theme.c2});color:#fff;text-align:center}
+.cover h1{font-size:48px;margin:0}
+.cover p{font-size:24px;opacity:0.8;margin-top:16px}
+.content{background:#fff}
+.content h2{color:#${theme.c1};font-size:32px;margin-bottom:24px;padding-bottom:12px;border-bottom:3px solid #${theme.c2}}
+.content ul{font-size:20px;line-height:2}
+.summary{background:linear-gradient(135deg,#${theme.c1},#${theme.c2});color:#fff}
+.summary h2{font-size:36px;margin-bottom:20px}
+.summary ul{font-size:18px;line-height:2;list-style:none;padding:0}
+.summary li::before{content:'✓ '}
+.num{position:absolute;bottom:20px;right:30px;font-size:14px;opacity:0.5}
+</style></head><body>`;
+    slides.forEach(s=>{
+        if(s.type==='封面'){
+            html+=`<div class="slide cover"><h1>${esc(s.title)}</h1>${s.subtitle?`<p>${esc(s.subtitle)}</p>`:''}<span class="num">${s.number}</span></div>`;
+        }else if(s.type==='總結'){
+            html+=`<div class="slide summary"><h2>${esc(s.title)}</h2><ul>${Array.isArray(s.content)?s.content.map(c=>`<li>${esc(c)}</li>`).join(''):''}</ul><span class="num">${s.number}</span></div>`;
+        }else{
+            html+=`<div class="slide content"><h2>${esc(s.title)}</h2><ul>${Array.isArray(s.content)?s.content.map(c=>`<li>${esc(c)}</li>`).join(''):''}</ul><span class="num">${s.number}</span></div>`;
+        }
+    });
+    html+=`</body></html>`;
+    win.document.write(html);
+    win.document.close();
+    setTimeout(()=>{win.print();toast('✅ 請選擇「另存為 PDF」','ok');},500);
+}
+
+// 📋 複製全部文字
+function copyAllText(){
+    if(!slides||!slides.length){toast('❌ 無簡報','err');return;}
+    toast('📋 複製中...','warn');
+    let txt=`【${topic}】\n\n`;
+    slides.forEach(s=>{
+        txt+=`--- 第 ${s.number} 頁：${s.title} ---\n`;
+        if(s.subtitle)txt+=s.subtitle+'\n';
+        if(Array.isArray(s.content))txt+=s.content.map(c=>'• '+c).join('\n')+'\n';
+        else if(s.content)txt+=s.content+'\n';
+        if(s.notes)txt+='備註：'+s.notes+'\n';
+        txt+='\n';
+    });
+    navigator.clipboard.writeText(txt).then(()=>toast('✅ 已複製全部文字','ok')).catch(()=>toast('❌ 複製失敗','err'));
+}
+
+// 🎯 自動生成測驗
+let quizData=[];
+async function generateQuiz(){
+    if(!slides||!slides.length){toast('❌ 請先產生簡報','warn');return;}
+    const apiKey=document.getElementById('apiInp').value.trim();
+    if(!apiKey){toast('❌ 請輸入 API Key','warn');return;}
+    
+    toast('🎯 產生測驗中...','warn');
+    try{
+        const content=slides.map(s=>s.title+(Array.isArray(s.content)?': '+s.content.join(', '):'')).join('\n');
+        const prompt=`根據以下簡報內容，產生5題選擇題測驗：
+
+${content}
+
+請用 JSON 格式回傳，格式如下：
+{"questions":[{"q":"題目","opts":["選項A","選項B","選項C","選項D"],"ans":0}]}
+ans 是正確答案的索引（0-3）
+只回傳 JSON，不要其他文字`;
+        
+        const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+model+':generateContent?key='+apiKey,{
+            method:'POST',headers:{'Content-Type':'application/json'},
+            body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{temperature:0.7,maxOutputTokens:2000}})
+        });
+        if(!r.ok)throw new Error('API錯誤');
+        const txt=(await r.json()).candidates[0].content.parts[0].text;
+        const m=txt.match(/\{[\s\S]*\}/);
+        if(m){
+            const data=JSON.parse(m[0]);
+            quizData=data.questions||[];
+            renderQuiz();
+            document.getElementById('quizModal').classList.add('on');
+        }
+    }catch(e){toast('❌ '+e.message,'err');}
+}
+function renderQuiz(){
+    document.getElementById('quizContent').innerHTML=quizData.map((q,i)=>`
+        <div class="quiz-q" data-idx="${i}">
+            <div class="quiz-q-title">${i+1}. ${esc(q.q)}</div>
+            <div class="quiz-opts">
+                ${q.opts.map((o,j)=>`<div class="quiz-opt" data-opt="${j}" onclick="selectOpt(${i},${j})">${esc(o)}</div>`).join('')}
+            </div>
+        </div>
+    `).join('');
+}
+function selectOpt(qIdx,optIdx){
+    document.querySelectorAll(`.quiz-q[data-idx="${qIdx}"] .quiz-opt`).forEach(o=>o.classList.remove('selected'));
+    document.querySelector(`.quiz-q[data-idx="${qIdx}"] .quiz-opt[data-opt="${optIdx}"]`).classList.add('selected');
+    document.querySelector(`.quiz-q[data-idx="${qIdx}"] .quiz-opt[data-opt="${optIdx}"]`).style.borderColor='var(--cyan)';
+}
+function submitQuiz(){
+    let score=0;
+    quizData.forEach((q,i)=>{
+        const selected=document.querySelector(`.quiz-q[data-idx="${i}"] .quiz-opt.selected`);
+        const correct=document.querySelector(`.quiz-q[data-idx="${i}"] .quiz-opt[data-opt="${q.ans}"]`);
+        correct.classList.add('correct');
+        if(selected){
+            const selIdx=parseInt(selected.dataset.opt);
+            if(selIdx===q.ans)score++;
+            else selected.classList.add('wrong');
+        }
+    });
+    document.getElementById('quizContent').innerHTML=`<div class="quiz-score">${score}/${quizData.length}</div><p style="text-align:center;color:var(--text-secondary)">答對 ${score} 題，共 ${quizData.length} 題</p>`+document.getElementById('quizContent').innerHTML;
+    toast(`🎯 得分：${score}/${quizData.length}`,'ok');
+}
+function closeQuiz(){document.getElementById('quizModal').classList.remove('on');}
+
+// 🎨 自訂配色
+function applyCustomColors(){
+    const c1=document.getElementById('customColor1').value.replace('#','');
+    const c2=document.getElementById('customColor2').value.replace('#','');
+    themes.push({id:'custom',name:'自訂',c1:c1,c2:c2,css:'linear-gradient(135deg,#'+c1+',#'+c2+')'});
+    themeId='custom';
+    renderThemes();
+    toast('🎨 已套用自訂配色','ok');
+}
+
+// 🌙 深淺主題
+function setThemeMode(mode){
+    document.body.classList.remove('light','dark');
+    if(mode==='light')document.body.classList.add('light');
+    document.querySelectorAll('#themeMode .chip').forEach(c=>c.classList.toggle('on',c.dataset.v===mode));
+    localStorage.setItem('sg_theme',mode);
+    toast(mode==='light'?'☀️ 淺色主題':'🌙 深色主題','ok');
+}
+
+// 🎬 動畫主題包
+function setAnimTheme(t){
+    animTheme=t;
+    document.querySelectorAll('#animTheme .chip').forEach(c=>c.classList.toggle('on',c.dataset.v===t));
+    toast('🎬 動畫主題：'+{random:'隨機',tech:'科技',cute:'可愛',formal:'正式'}[t],'ok');
+}
+
+// ⏱️ 倒數計時
+let timerInterval=null;
+let timerSeconds=0;
+let timerRunning=false;
+function toggleTimer(){
+    const el=document.getElementById('ssTimer');
+    const elFS=document.getElementById('ssTimerFS');
+    const btn=document.getElementById('timerBtn');
+    if(timerRunning){
+        clearInterval(timerInterval);
+        timerRunning=false;
+        el.classList.remove('on');
+        if(elFS)elFS.classList.remove('on');
+        btn.textContent='⏱️ 開始計時';
+        toast('⏱️ 計時器已停止','ok');
+    }else{
+        timerSeconds=parseInt(document.getElementById('timerMinutes').value||5)*60;
+        timerRunning=true;
+        el.classList.add('on');
+        if(elFS)elFS.classList.add('on');
+        btn.textContent='⏱️ 停止計時';
+        updateTimerDisplay();
+        timerInterval=setInterval(()=>{
+            timerSeconds--;
+            updateTimerDisplay();
+            if(timerSeconds<=0){
+                clearInterval(timerInterval);
+                timerRunning=false;
+                el.classList.add('danger');
+                if(elFS)elFS.classList.add('danger');
+                btn.textContent='⏱️ 開始計時';
+                toast('⏰ 時間到！','warn');
+            }
+        },1000);
+        toast('⏱️ 計時器開始','ok');
+    }
+}
+function updateTimerDisplay(){
+    const el=document.getElementById('ssTimer');
+    const elFS=document.getElementById('ssTimerFS');
+    const m=Math.floor(timerSeconds/60);
+    const s=timerSeconds%60;
+    const txt=m+':'+(s<10?'0':'')+s;
+    el.textContent=txt;
+    if(elFS)elFS.textContent=txt;
+    el.classList.remove('warn','danger');
+    if(elFS)elFS.classList.remove('warn','danger');
+    if(timerSeconds<=60){el.classList.add('warn');if(elFS)elFS.classList.add('warn');}
+    if(timerSeconds<=10){el.classList.add('danger');if(elFS)elFS.classList.add('danger');}
+}
+
+// 🔊 語音播放
+let voiceEnabled=false;
+let voicePaused=false;
+function toggleVoice(){
+    voiceEnabled=!voiceEnabled;
+    const voiceBtn=document.getElementById('voiceBtn');
+    const pauseBtn=document.getElementById('pauseBtn');
+    const stopBtn=document.getElementById('stopBtn');
+    if(voiceEnabled){
+        voiceBtn.textContent='🔊 語音開';
+        voiceBtn.style.background='var(--grad-green)';
+        voiceBtn.style.color='#030614';
+        pauseBtn.style.display='inline-block';
+        stopBtn.style.display='inline-block';
+        toast('🔊 語音已開啟','ok');
+        if(slides&&slides[ssIdx])speakSlide(slides[ssIdx]);
+    }else{
+        voiceBtn.textContent='🔊 語音';
+        voiceBtn.style.background='';
+        voiceBtn.style.color='';
+        pauseBtn.style.display='none';
+        stopBtn.style.display='none';
+        speechSynthesis.cancel();
+        toast('🔇 語音已關閉','ok');
+    }
+}
+function pauseVoice(){
+    if(!('speechSynthesis' in window))return;
+    const btn=document.getElementById('pauseBtn');
+    if(speechSynthesis.paused){
+        speechSynthesis.resume();
+        btn.textContent='⏸️ 暫停';
+        voicePaused=false;
+    }else{
+        speechSynthesis.pause();
+        btn.textContent='▶️ 繼續';
+        voicePaused=true;
+    }
+}
+function stopVoice(){
+    if(!('speechSynthesis' in window))return;
+    speechSynthesis.cancel();
+    document.getElementById('pauseBtn').textContent='⏸️ 暫停';
+    voicePaused=false;
+    toast('⏹️ 語音已停止','ok');
+}
+function speakSlide(s){
+    if(!voiceEnabled||!('speechSynthesis' in window))return;
+    speechSynthesis.cancel();
+    let txt=s.title;
+    if(Array.isArray(s.content))txt+='. '+s.content.join('. ');
+    const u=new SpeechSynthesisUtterance(txt);
+    u.lang='zh-TW';
+    u.rate=0.9;
+    speechSynthesis.speak(u);
+    document.getElementById('pauseBtn').textContent='⏸️ 暫停';
+    voicePaused=false;
+}
+
+// 載入主題設定
+if(localStorage.getItem('sg_theme')==='light')setThemeMode('light');
+</script>
+</body>
+</html>
